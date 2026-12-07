@@ -19,11 +19,30 @@ function deferred<T>() {
 }
 
 const storage = vi.hoisted(() => ({
+  StaleWriteGenerationError: class StaleWriteGenerationError extends Error {
+    expectedGeneration: number;
+    actualGeneration: number;
+    constructor(expectedGeneration: number, actualGeneration: number) {
+      super(`Stale write rejected: expected generation ${expectedGeneration}, actual ${actualGeneration}`);
+      this.name = 'StaleWriteGenerationError';
+      this.expectedGeneration = expectedGeneration;
+      this.actualGeneration = actualGeneration;
+    }
+  },
+  getWorkspaceRestoreGeneration: vi.fn().mockResolvedValue(0),
   deleteProject: vi.fn(),
   loadProject: vi.fn(),
+  loadProjectWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadProject(id),
+    restoreGeneration: 0
+  })),
   loadProjectById: vi.fn((id: string) => storage.loadProject(id)),
   saveProject: vi.fn(),
   loadWorkspace: vi.fn(),
+  loadWorkspaceWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadWorkspace(id),
+    restoreGeneration: 0
+  })),
   saveWorkspace: vi.fn(),
   deleteWorkspace: vi.fn(),
   createProjectAndWorkspace: vi.fn(),
@@ -310,14 +329,17 @@ describe('App persistence hardening', () => {
 
     expect(await screen.findByText('Checklist view')).toBeInTheDocument();
     expect(screen.getByText('Saved status: prepared')).toBeInTheDocument();
-    await waitFor(() => expect(storage.saveProject).toHaveBeenCalledWith(expect.objectContaining({
-      schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
-      answers: expect.objectContaining({
-        background: expect.objectContaining({
-          applicantType: 'other_or_unclear'
+    await waitFor(() => expect(storage.saveProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
+        answers: expect.objectContaining({
+          background: expect.objectContaining({
+            applicantType: 'other_or_unclear'
+          })
         })
-      })
-    })));
+      }),
+      { expectedRestoreGeneration: 0 }
+    ));
   });
 
   it('restores valid legacy saved project with missing originContext and prompts for material completion without showing checklist', async () => {
@@ -664,7 +686,8 @@ describe('App persistence hardening', () => {
               dliStatus: 'confirmed_dli'
             })
           })
-        })
+        }),
+        { expectedRestoreGeneration: 0 }
       ));
 
       // Canada disclaimer attribution checks
@@ -735,7 +758,8 @@ describe('App persistence hardening', () => {
           answers: {},
           statuses: {}
         }),
-        expect.any(Object)
+        expect.any(Object),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -753,7 +777,8 @@ describe('App persistence hardening', () => {
           answers: {},
           statuses: {}
         }),
-        expect.any(Object)
+        expect.any(Object),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -841,7 +866,8 @@ describe('App persistence hardening', () => {
           surveyCompleted: false,
           answers: {}
         }),
-        expect.any(Object)
+        expect.any(Object),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -857,7 +883,8 @@ describe('App persistence hardening', () => {
           surveyCompleted: false,
           answers: {}
         }),
-        expect.any(Object)
+        expect.any(Object),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -886,7 +913,8 @@ describe('App persistence hardening', () => {
               hasLetterOfAcceptance: 'yes_unconditional'
             }
           }
-        })
+        }),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -915,7 +943,8 @@ describe('App persistence hardening', () => {
               tuitionPaid: false
             }
           }
-        })
+        }),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -1015,7 +1044,8 @@ describe('App persistence hardening', () => {
               studyType: 'post_secondary'
             }
           }
-        })
+        }),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -1081,7 +1111,8 @@ describe('App persistence hardening', () => {
           surveyCompleted: false,
           answers: {}
         }),
-        expect.any(Object)
+        expect.any(Object),
+        { expectedRestoreGeneration: 0 }
       ));
     });
 
@@ -1244,7 +1275,7 @@ describe('App persistence hardening', () => {
 
       await selectNzStudentRoute();
       expect(await screen.findByText('选择或创建申请人')).toBeInTheDocument();
-      expect(screen.getByText(/无法读取本地工作区数据/)).toBeInTheDocument();
+      expect(screen.getByText(/读取本地工作区存储失败，为防止覆盖不可访问的数据，暂无法创建新申请。/)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '创建并开始准备' })).not.toBeInTheDocument();
       expect(storage.createProjectAndWorkspace).not.toHaveBeenCalled();
     });
@@ -1446,7 +1477,7 @@ describe('App persistence hardening', () => {
       expect(await screen.findByText('Checklist view')).toBeInTheDocument();
       fireEvent.click(await screen.findByRole('button', { name: 'Restart project' }));
 
-      await waitFor(() => expect(storage.deleteProject).toHaveBeenCalledWith('default'));
+      await waitFor(() => expect(storage.deleteProject).toHaveBeenCalledWith('default', { expectedRestoreGeneration: 0 }));
       expect(storage.deleteProjectAndSaveWorkspace).not.toHaveBeenCalled();
       expect(await screen.findByText('选择申请路线')).toBeInTheDocument();
     });

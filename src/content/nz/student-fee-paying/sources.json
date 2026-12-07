@@ -117,5 +117,12 @@
     "publisher": "Immigration New Zealand",
     "url": "https://www.immigration.govt.nz/study/for-education-providers/offering-a-place-to-a-student/",
     "checkedAt": "2026-08-20"
+  },
+  {
+    "id": "inz.enhanced-immigration-online",
+    "title": "Applying online with enhanced Immigration Online",
+    "publisher": "Immigration New Zealand",
+    "url": "https://www.immigration.govt.nz/process-to-apply/applying-for-a-visa/applying-online/enhanced-immigration-online/",
+    "checkedAt": "2026-09-16"
   }
 ]

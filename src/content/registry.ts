@@ -167,7 +167,8 @@ const CATEGORY_DISPLAY_ORDER: Record<RouteCategory, number> = {
 };
 
 export function groupRouteOptionsByJurisdiction(
-  options: readonly RouteOption[] = SUPPORTED_ROUTE_OPTIONS
+  options: readonly RouteOption[] = SUPPORTED_ROUTE_OPTIONS,
+  locale: 'zh-CN' | 'en' = 'zh-CN'
 ): readonly RouteJurisdictionGroup[] {
   const jurisdictionOrder: string[] = [];
   const groupsMap = new Map<string, RouteOption[]>();
@@ -207,7 +208,7 @@ export function groupRouteOptionsByJurisdiction(
       if (catOptions && catOptions.length > 0) {
         categories.push({
           routeCategory: cat,
-          categoryLabel: formatRouteCategorySectionLabel(cat),
+          categoryLabel: formatRouteCategorySectionLabel(cat, locale),
           options: catOptions
         });
       }
@@ -215,7 +216,7 @@ export function groupRouteOptionsByJurisdiction(
 
     return {
       jurisdiction,
-      jurisdictionLabel: formatJurisdictionLabel(jurisdiction),
+      jurisdictionLabel: formatJurisdictionLabel(jurisdiction, locale),
       categories,
       options: sortedOptions
     };
@@ -246,3 +247,7 @@ export {
   US_B_VISITOR_ROUTE_ID,
   usBVisitorRoutePack
 };
+
+export {
+  nzStudentFeePayingGuide
+} from './nz/student-fee-paying/guide';

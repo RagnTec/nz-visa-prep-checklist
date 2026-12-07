@@ -2,9 +2,13 @@ import type {
   AtomicRuleCondition,
   ChecklistItem,
   ChecklistRule,
+  ChecklistStatus,
+  InactiveChecklistState,
+  PreparationFieldStatus,
   RuleEvaluation,
   RuleExpression
 } from './types';
+import { buildPreparationFieldKey } from './preparationFieldState';
 
 interface PathResult {
   found: boolean;
@@ -168,4 +172,97 @@ export function generateChecklist(
 
       return guidanceBlocks.length ? { ...baseItem, guidanceBlocks } : baseItem;
     });
+}
+
+function getActiveFieldKeys(
+  answers: Record<string, unknown>,
+  items: readonly ChecklistItem[]
+): Set<string> {
+  const keys = new Set<string>();
+  for (const item of items) {
+    for (const field of item.preparationFields ?? []) {
+      if (!field.when || conditionMatches(field.when, answers)) {
+        keys.add(buildPreparationFieldKey(item.id, field.fieldKey));
+      }
+    }
+  }
+  return keys;
+}
+
+const completedStatuses = new Set<ChecklistStatus>(['prepared', 'not_applicable']);
+const completedFieldStatuses = new Set<PreparationFieldStatus['status']>(['prepared', 'not_applicable']);
+
+function setsEqual<T>(left: ReadonlySet<T>, right: ReadonlySet<T>): boolean {
+  return left.size === right.size && [...left].every((value) => right.has(value));
+}
+
+/**
+ * Retains inactive history outside the current progress denominator. Persisted markers
+ * make reactivation review independent of refreshes, application switches and restores.
+ */
+export function reconcileChecklistState(
+  answers: Record<string, unknown>,
+  activeItems: readonly ChecklistItem[],
+  allItems: readonly ChecklistItem[],
+  statuses: Record<string, ChecklistStatus>,
+  preparationFieldStatuses: Record<string, PreparationFieldStatus> | undefined,
+  inactiveState?: InactiveChecklistState
+): {
+  statuses: Record<string, ChecklistStatus>;
+  preparationFieldStatuses: Record<string, PreparationFieldStatus>;
+  inactiveChecklistState: InactiveChecklistState;
+} {
+  const nextStatuses = { ...statuses };
+  const nextPreparationStatuses = { ...(preparationFieldStatuses ?? {}) };
+  const activeItemIds = new Set(activeItems.map((item) => item.id));
+  const activeFieldKeys = getActiveFieldKeys(answers, activeItems);
+  const previousInactiveItemIds = new Set(inactiveState?.itemIds ?? []);
+  const previousInactiveFieldKeys = new Set(inactiveState?.fieldKeys ?? []);
+  const nextInactiveItemIds = new Set(previousInactiveItemIds);
+  const nextInactiveFieldKeys = new Set(previousInactiveFieldKeys);
+
+  for (const item of allItems) {
+    if (!activeItemIds.has(item.id)) {
+      nextInactiveItemIds.add(item.id);
+      continue;
+    }
+    if (previousInactiveItemIds.has(item.id) && item.kind !== 'official_form' && completedStatuses.has(statuses[item.id])) {
+      nextStatuses[item.id] = 'needs_review';
+    }
+    nextInactiveItemIds.delete(item.id);
+  }
+
+  for (const item of allItems) {
+    for (const field of item.preparationFields ?? []) {
+      const key = buildPreparationFieldKey(item.id, field.fieldKey);
+      if (!activeFieldKeys.has(key)) {
+        nextInactiveFieldKeys.add(key);
+        continue;
+      }
+      const status = preparationFieldStatuses?.[key]?.status;
+      if (previousInactiveFieldKeys.has(key) && status && completedFieldStatuses.has(status)) {
+        nextPreparationStatuses[key] = { ...preparationFieldStatuses![key], status: 'needs_review' };
+      }
+      nextInactiveFieldKeys.delete(key);
+    }
+  }
+
+  const statusesChanged = Object.keys(nextStatuses).some((key) => nextStatuses[key] !== statuses[key]);
+  const preparationChanged = Object.keys(nextPreparationStatuses).some((key) =>
+    nextPreparationStatuses[key]?.status !== preparationFieldStatuses?.[key]?.status
+  );
+  const inactiveChanged = !setsEqual(previousInactiveItemIds, nextInactiveItemIds)
+    || !setsEqual(previousInactiveFieldKeys, nextInactiveFieldKeys);
+  const nextInactiveState: InactiveChecklistState = inactiveChanged
+    ? {
+      itemIds: [...nextInactiveItemIds],
+      fieldKeys: [...nextInactiveFieldKeys]
+    }
+    : inactiveState ?? { itemIds: [], fieldKeys: [] };
+
+  return {
+    statuses: statusesChanged ? nextStatuses : statuses,
+    preparationFieldStatuses: preparationChanged ? nextPreparationStatuses : (preparationFieldStatuses ?? {}),
+    inactiveChecklistState: nextInactiveState
+  };
 }

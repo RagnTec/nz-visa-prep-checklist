@@ -4,10 +4,29 @@ import App from '../src/App';
 import { CURRENT_SAVED_PROJECT_SCHEMA_VERSION } from '../src/domain/types';
 
 const storage = vi.hoisted(() => ({
+  StaleWriteGenerationError: class StaleWriteGenerationError extends Error {
+    expectedGeneration: number;
+    actualGeneration: number;
+    constructor(expectedGeneration: number, actualGeneration: number) {
+      super(`Stale write rejected: expected generation ${expectedGeneration}, actual ${actualGeneration}`);
+      this.name = 'StaleWriteGenerationError';
+      this.expectedGeneration = expectedGeneration;
+      this.actualGeneration = actualGeneration;
+    }
+  },
+  getWorkspaceRestoreGeneration: vi.fn().mockResolvedValue(0),
   deleteProject: vi.fn(),
   loadProject: vi.fn(),
+  loadProjectWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadProject(id),
+    restoreGeneration: 0
+  })),
   saveProject: vi.fn(),
   loadWorkspace: vi.fn(),
+  loadWorkspaceWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadWorkspace(id),
+    restoreGeneration: 0
+  })),
   saveWorkspace: vi.fn(),
   createProjectAndWorkspace: vi.fn(),
   deleteProjectAndSaveWorkspace: vi.fn()
@@ -337,15 +356,17 @@ describe('App SurveyJS integration', () => {
     await completeSurvey({ funding: 'own_funds' });
     expect(screen.getByText('核对本人资金安排')).toBeVisible();
     expect(screen.queryByText('核对奖学金安排')).not.toBeInTheDocument();
-    expect(screen.getByText('核对课程日期与当前状态')).toBeVisible();
-    await waitFor(() => expect(storage.saveProject).toHaveBeenCalledWith(expect.objectContaining({
-      schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
-      answers: expect.objectContaining({
-        funding: expect.objectContaining({
-          arrangementType: 'own_funds'
+    await waitFor(() => expect(storage.saveProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
+        answers: expect.objectContaining({
+          funding: expect.objectContaining({
+            arrangementType: 'own_funds'
+          })
         })
-      })
-    })));
+      }),
+      { expectedRestoreGeneration: 0 }
+    ));
     const ownFundsSave = storage.saveProject.mock.calls.at(-1)?.[0];
     expect(Object.prototype.hasOwnProperty.call(
       ownFundsSave.answers,
@@ -365,7 +386,8 @@ describe('App SurveyJS integration', () => {
             arrangementType: 'scholarship'
           })
         })
-      })
+      }),
+      { expectedRestoreGeneration: 0 }
     ));
   }, 15000);
 
@@ -387,7 +409,7 @@ describe('App SurveyJS integration', () => {
     expect(screen.getByText('姓名差异或曾用名说明')).toBeVisible();
     expect(screen.getByText('整理空档时间线')).toBeVisible();
     expect(screen.getByText('整理既往拒签或特殊申请历史')).toBeVisible();
-    fireEvent.click(screen.getByText('核对X光或体检要求'));
+    fireEvent.click(screen.getByText('核对X光或体检要求', { selector: 'span.item-title' }));
     expect(screen.getByText('过去曾提交健康信息')).toBeVisible();
     expect(screen.queryByText('尚未准备或提交健康信息')).not.toBeInTheDocument();
 
@@ -407,7 +429,7 @@ describe('App SurveyJS integration', () => {
     expect(screen.queryByText('姓名差异或曾用名说明')).not.toBeInTheDocument();
     expect(screen.queryByText('整理空档时间线')).not.toBeInTheDocument();
     expect(screen.queryByText('整理既往拒签或特殊申请历史')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('核对X光或体检要求'));
+    fireEvent.click(screen.getByText('核对X光或体检要求', { selector: 'span.item-title' }));
     expect(screen.getByText('尚未准备或提交健康信息')).toBeVisible();
     expect(screen.queryByText('过去曾提交健康信息')).not.toBeInTheDocument();
   }, 15000);
@@ -423,7 +445,7 @@ describe('App SurveyJS integration', () => {
       render(<App />);
 
       await completeSurvey({ healthStatus });
-      fireEvent.click(screen.getByText('核对X光或体检要求'));
+      fireEvent.click(screen.getByText('核对X光或体检要求', { selector: 'span.item-title' }));
       expect(screen.getByText(guidanceTitle)).toBeVisible();
     }
   );
@@ -479,5 +501,80 @@ describe('App SurveyJS integration', () => {
     expect(screen.getByText('学费收据或缴费能力证明')).toBeVisible();
     expect(screen.queryByText('核对尚未归类的资金安排')).not.toBeInTheDocument();
     expect(screen.queryByText('整理学费支付安排')).not.toBeInTheDocument();
+  });
+
+  it('reflects official form effective status in application context progress summary', async () => {
+    storage.loadWorkspace.mockResolvedValue({
+      kind: 'current',
+      workspace: {
+        people: [
+          {
+            personId: 'person-1',
+            displayName: '张三'
+          }
+        ],
+        relationships: [],
+        applications: [
+          {
+            applicationId: 'app-1',
+            applicantPersonId: 'person-1',
+            routeId: 'us-f1-student'
+          }
+        ]
+      }
+    });
+
+    storage.loadProject.mockResolvedValue({
+      kind: 'current',
+      project: {
+        id: 'app-1',
+        routeId: 'us-f1-student',
+        schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
+        surveyCompleted: true,
+        answers: {},
+        // Raw persisted status of the official form is not_started
+        statuses: {
+          'us.f1.application.ds160': 'not_started'
+        },
+        // All active preparation fields are satisfied (prepared)
+        preparationFieldStatuses: {
+          'us.f1.application.ds160::passportIdentityInfo': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::travelItinerary': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::previousUsVisits': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::internationalTravelHistory': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::workEducationHistory': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::sevisId': {
+            status: 'prepared'
+          },
+          'us.f1.application.ds160::schoolAddressAndProgram': {
+            status: 'prepared'
+          }
+        },
+        updatedAt: '2026-09-17T00:00:00.000Z'
+      }
+    });
+
+    render(<App />);
+
+    // In ApplicationContextBar, progressSummary should count us.f1.application.ds160 as processed (effectiveStatus = prepared)
+    const contextProgress = await screen.findByText(/材料清单 · \d+ \/ \d+ 已处理/);
+    expect(contextProgress).toBeVisible();
+
+    // In raw persisted statuses, us.f1.application.ds160 was 'not_started', but effective status is 'prepared'.
+    // Verify that at least 1 item is counted as processed in progressSummary.
+    const match = contextProgress.textContent?.match(/材料清单 · (\d+) \/ (\d+) 已处理/);
+    expect(match).toBeTruthy();
+    const completeCount = Number(match![1]);
+    expect(completeCount).toBeGreaterThanOrEqual(1);
   });
 });

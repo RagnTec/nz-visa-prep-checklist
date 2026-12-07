@@ -5,6 +5,7 @@ import {
 } from '../domain/types';
 import { validateReusedFactStates } from '../domain/applicationFactMaterialization';
 import { DEFAULT_ROUTE_ID, isRegisteredRouteId } from '../content/registry';
+import { validateSavedProjectShape } from './projectValidation';
 
 const LEGACY_STUDY_CONNECTION_ID = 'employment.courseConnection';
 const STUDY_CONNECTION_ID = 'background.studyConnection';
@@ -89,6 +90,11 @@ export function prepareSavedProjectForRead(project: SavedProject): SavedProjectR
     return { kind: 'future', project, schemaVersion: version };
   }
 
+  const rawValidation = validateSavedProjectShape(project);
+  if (!rawValidation.valid) {
+    return { kind: 'invalid', project, schemaVersion: project.schemaVersion, routeId: project.routeId };
+  }
+
   const rawRouteId = project.routeId;
   let normalizedRouteId: string;
 
@@ -111,6 +117,10 @@ export function prepareSavedProjectForRead(project: SavedProject): SavedProjectR
   }
 
   const migrated = migrateSavedProject(project);
+  const migratedValidation = validateSavedProjectShape(migrated);
+  if (!migratedValidation.valid) {
+    return { kind: 'invalid', project, schemaVersion: project.schemaVersion, routeId: project.routeId };
+  }
   return {
     kind: 'current',
     project: {

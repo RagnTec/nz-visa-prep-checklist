@@ -1,11 +1,14 @@
 import { zhCNMessages } from './messages.zh-CN';
+import { enMessages } from './messages.en';
 import type { RouteCategory } from '../domain/route';
+import type { PreparationStage } from '../domain/preparationSnapshot';
 import type { AvailableLocale, LocaleMessages } from './types';
 
 export const DEFAULT_LOCALE: AvailableLocale = 'zh-CN';
 
 const messageRegistries: Record<AvailableLocale, LocaleMessages> = {
-  'zh-CN': zhCNMessages
+  'zh-CN': zhCNMessages,
+  en: enMessages
 };
 
 export function getMessages(locale: AvailableLocale = DEFAULT_LOCALE): LocaleMessages {
@@ -63,6 +66,25 @@ export function formatJurisdictionLabel(
 ): string {
   const msgs = getMessages(locale);
   return msgs.jurisdiction[jurisdiction] ?? jurisdiction;
+}
+
+export function formatPreparationStage(
+  stage: PreparationStage,
+  locale: AvailableLocale = DEFAULT_LOCALE
+): string {
+  const msgs = getMessages(locale);
+  switch (stage) {
+    case 'route_selected':
+      return msgs.ui.stage_route_selected;
+    case 'questionnaire':
+      return msgs.ui.stage_questionnaire;
+    case 'materials':
+      return msgs.ui.stage_materials;
+    case 'form_preparation':
+      return msgs.ui.stage_form_preparation;
+    case 'review':
+      return msgs.ui.stage_review;
+  }
 }
 
 export * from './types';

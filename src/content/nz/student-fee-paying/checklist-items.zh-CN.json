@@ -10,7 +10,13 @@
     "requiredFields": ["姓名", "出生日期", "护照号码", "签发与到期日期"],
     "preferredFormat": "清晰彩色扫描件或完整照片",
     "commonMistakes": ["页面边缘被裁切", "反光遮挡文字", "使用过期护照信息"],
-    "sourceIds": ["inz.fee-paying-student"] ,
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
+    "sourceIds": ["inz.fee-paying-student"],
     "defaultIncluded": true
   },
   {
@@ -30,6 +36,12 @@
         "when": { "field": "study.hasOffer", "operator": "equals", "value": true },
         "title": "核对 Offer 当前状态",
         "steps": ["核对当前 Offer 是正式还是附带条件，并记录课程、教育机构、开始日期、结束日期及仍需满足的条件。"]
+      }
+    ],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
       }
     ],
     "sourceIds": ["inz.fee-paying-student"]
@@ -55,6 +67,12 @@
     "requiredFields": ["申请人姓名", "金额", "支付日期", "覆盖的学习期间"],
     "preferredFormat": "学校正式PDF或学校系统下载文件",
     "commonMistakes": ["只有转账截图，没有学校确认", "收据未显示覆盖期间"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.fee-paying-student"]
   },
   {
@@ -65,16 +83,6 @@
     "evidenceLayer": "product_guidance",
     "why": "你尚未确认已缴学费，需要说明如何支付或等待何种条件。",
     "steps": ["确认学校缴费要求", "准备可用于支付的资金证据", "记录付款计划或AIP安排"],
-    "sourceIds": ["inz.fee-paying-student"]
-  },
-  {
-    "id": "study.courseTimeline",
-    "category": "课程与学费",
-    "title": "核对课程日期与当前状态",
-    "requirementType": "product_organisation_guidance",
-    "evidenceLayer": "product_guidance",
-    "why": "帮助你核对课程日期、当前状态和教育机构记录是否一致。",
-    "steps": ["记录课程名称、教育机构、开始日期、结束日期和当前状态", "以教育机构当前记录核对日期和状态"],
     "sourceIds": ["inz.fee-paying-student"]
   },
   {
@@ -281,6 +289,12 @@
     "requiredFields": ["账户姓名", "银行名称", "交易日期", "交易明细", "余额"],
     "preferredFormat": "银行导出的完整PDF",
     "commonMistakes": ["只截余额", "缺少账户姓名", "页面或月份不连续"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.fee-paying-student"]
   },
   {
@@ -291,6 +305,12 @@
     "evidenceLayer": "inz_visa",
     "why": "帮助你核对本人持有或可支配资金的账户、时间和事实来源。",
     "steps": ["记录资金所在账户及账户持有人", "核对资金形成和可使用状态的事实记录"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.student-fund-requirements"]
   },
   {
@@ -301,6 +321,12 @@
     "evidenceLayer": "inz_visa",
     "why": "用于按当前 INZ 资金指引核对父母、家人或其他境外人士出资支持安排（例如父母承担学费或生活费；这与新西兰 Sponsorship 是不同的资金支持方式）。",
     "steps": ["确认当前安排属于境外人士出资支持而非新西兰 sponsorship", "核对资金持有人、支持路径和实际安排"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.student-fund-requirements"]
   },
   {
@@ -311,6 +337,12 @@
     "evidenceLayer": "inz_visa",
     "why": "帮助你区分新西兰 sponsorship 与其他第三方资金安排。",
     "steps": ["记录 sponsor 的个人或机构信息", "核对当前 sponsorship 安排及相关官方流程"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.student-fund-requirements"]
   },
   {
@@ -321,6 +353,12 @@
     "evidenceLayer": "inz_visa",
     "why": "帮助你核对奖学金提供方、覆盖范围和有效期间。",
     "steps": ["记录奖学金名称和提供方", "核对覆盖的费用、金额或期间"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.student-fund-requirements"]
   },
   {
@@ -331,6 +369,12 @@
     "evidenceLayer": "inz_visa",
     "why": "帮助你区分教育贷款与本人存款或第三方支持。",
     "steps": ["记录贷款机构和当前状态", "核对贷款用途、可使用时间和相关记录"],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
+      }
+    ],
     "sourceIds": ["inz.student-fund-requirements"]
   },
   {
@@ -396,6 +440,12 @@
           "只对实际涉及支持方的部分核对身份、关系和支持安排。",
           "如果实际组合没有第三方支持者或 sponsor，不应把支持方相关要求套用到其他资金部分。"
         ]
+      }
+    ],
+    "formRelations": [
+      {
+        "formItemId": "application.onlineForm",
+        "role": "upload_attachment"
       }
     ],
     "sourceIds": ["inz.student-fund-requirements"]
@@ -980,6 +1030,116 @@
     "steps": ["记录涉及的国家或地区", "记录签证类型和决定日期", "核对并保存官方决定记录", "标记仍需从官方记录核对的事实"],
     "warnings": ["本工具不判断披露策略或拒签风险"],
     "sourceIds": ["inz.fee-paying-student"]
+  },
+  {
+    "id": "application.onlineForm",
+    "category": "提交整理工具",
+    "title": "新西兰自费学生签证在线申请（Immigration Online）",
+    "kind": "official_form",
+    "requirementType": "usually_required",
+    "evidenceLayer": "inz_visa",
+    "why": "申请新西兰 Fee Paying Student Visa 须通过新西兰移民局增强型在线系统（Enhanced Immigration Online）完成申请表填写并上传支持文件。该系统属于智能动态表单，问题与上传项目将根据填报情况实时展示。",
+    "steps": [
+      "登录新西兰移民局 RealMe 账户，进入 Enhanced Immigration Online 平台创建学生签证申请",
+      "对照准备材料逐项完成身份、联系方式、拟就读课程、学费缴纳安排及生活资金来源等模块的在线填报",
+      "在对应系统槽位上传护照个人信息页、证件照片、Offer、学费收据及资金证明等数字化材料",
+      "在线完成健康与品行申报，核对全部填报内容无误后签署电子声明并在线缴纳签证费",
+      "提交申请后妥善留存系统生成的递交凭单或申请摘要记录"
+    ],
+    "guidanceDisclaimer": "VisaHelper 仅用于申请前的材料自查与信息梳理。由于 Enhanced Immigration Online 属于动态在线表单，最终所需回答的具体问题和材料上传要求，须以移民局在线系统在你实际填写时展示的为准。",
+    "preparationFields": [
+      {
+        "fieldKey": "passportIdentityDetails",
+        "label": "护照身份信息一致性核对",
+        "group": "身份与证件",
+        "sourceItemIds": ["identity.passport"],
+        "readinessSource": {
+          "itemIds": ["identity.passport"],
+          "mode": "any"
+        },
+        "statusSyncSuggestion": {
+          "sourceItemId": "identity.passport",
+          "allowedTargetStatuses": ["in_progress", "prepared"]
+        },
+        "hint": "对照护照个人信息页，确认姓名拼音、出生日期、出生国家、护照号码、签发国及到期日准确无误"
+      },
+      {
+        "fieldKey": "courseDetails",
+        "label": "课程名称",
+        "group": "课程与就读信息",
+        "sourceItemIds": ["study.offer"],
+        "readinessSource": {
+          "itemIds": ["study.offer"],
+          "mode": "any"
+        },
+        "hint": "对照 Offer of Place 填报拟就读课程的完整英文名称"
+      },
+      {
+        "fieldKey": "courseDurationAndDates",
+        "label": "课程起止日期与学制周期",
+        "group": "课程与就读信息",
+        "sourceItemIds": ["study.offer"],
+        "readinessSource": {
+          "itemIds": ["study.offer"],
+          "mode": "any"
+        },
+        "hint": "核对录取通知书列明的开课日期、预计结课日期；如为多年学制，确认当前学年起止时间"
+      },
+      {
+        "fieldKey": "studyModeAndDelivery",
+        "label": "全日制状态与授课形式",
+        "group": "课程与就读信息",
+        "sourceItemIds": ["study.offer"],
+        "readinessSource": {
+          "itemIds": ["study.offer"],
+          "mode": "any"
+        },
+        "hint": "确认课程为全日制（Full-time）；如包含远程或函授（Distance/Correspondence）内容须按 Offer 实际情况填报"
+      },
+      {
+        "fieldKey": "scheduledCourseHolidays",
+        "label": "计划课程假期安排（如适用）",
+        "group": "课程与就读信息",
+        "sourceItemIds": ["study.offer"],
+        "hint": "对于学制超过 1 个学年的全日制项目，参考校历记录计划假期安排（关系到学生假期的合法工作权利评估）"
+      },
+      {
+        "fieldKey": "sponsorSharingId",
+        "label": "担保人/资助人在线共享代码（Sponsor Sharing ID，如适用）",
+        "group": "资金与资助",
+        "sourceItemIds": ["funds.nzSponsorship", "funds.supporter"],
+        "hint": "若由新西兰公民/居民或机构通过在线系统提供担保，担保人完成线上担保表格后将生成 Sharing ID，须在学生申请表中填入以关联担保记录",
+        "when": {
+          "field": "funding.arrangementType",
+          "operator": "equals",
+          "value": "nz_sponsorship"
+        }
+      },
+      {
+        "fieldKey": "healthDeclaration",
+        "label": "健康状况申报问卷核对",
+        "group": "健康与品行",
+        "sourceItemIds": ["health.review"],
+        "hint": "在线如实回答有关身体健康状况、既往重大病史及拟在新西兰停留期间的健康声明问题"
+      },
+      {
+        "fieldKey": "emedicalReference",
+        "label": "eMedical 体检参考编号（如适用）",
+        "group": "健康与品行",
+        "sourceItemIds": ["health.review"],
+        "hint": "如近期已完成新的体检，对照准备好 NZER 编号或 eMedical Reference Code；未提前体检者无需在递交前填写，递交后依系统指示办理即可",
+        "when": {
+          "field": "health.evidenceStatus",
+          "operator": "equals",
+          "value": "new_exam_completed"
+        }
+      }
+    ],
+    "sourceIds": [
+      "inz.fee-paying-student",
+      "inz.enhanced-immigration-online"
+    ],
+    "defaultIncluded": true
   },
   {
     "id": "submission.finalReview",

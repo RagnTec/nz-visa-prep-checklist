@@ -1,12 +1,47 @@
 {
   "exportSchemaVersion": "1.0.0",
   "sourceRepository": "nz-student-visa-checklist",
-  "sourceCommit": "5682c8f86e57d7497d58f370c22f49f1ad227e28",
+  "sourceCommit": "8400ca37bff4203fff5617fa23c9cf048ea5ba7a",
   "packageVersion": "0.1.0",
+  "approvedPublicRoutes": [
+    "nz-student-fee-paying",
+    "nz-visitor",
+    "ca-study-permit",
+    "ca-visitor",
+    "au-visitor",
+    "nz-aewv",
+    "nz-china-working-holiday",
+    "nz-post-study-work",
+    "ca-employer-specific-work-permit",
+    "us-f1-student",
+    "us-b-visitor"
+  ],
+  "excludedCategories": [
+    "unapproved-or-draft-routes",
+    "internal-integration-docs",
+    "private-export-tooling",
+    "private-git-history"
+  ],
+  "requiredVerificationCommands": [
+    "npm ci",
+    "npm run typecheck",
+    "npm test",
+    "npm run build"
+  ],
   "capabilities": [
+    "visa-guide",
+    "discovery-matching",
+    "bilingual-ui",
     "application-hub",
     "application-continuity",
     "survey-resume",
-    "survey-lazy-loading"
+    "survey-lazy-loading",
+    "preparation-snapshot",
+    "preparation-report",
+    "official-form-preparation",
+    "prompt-preparation",
+    "local-model-generation",
+    "workspace-backup-restore",
+    "transactional-restore-authority"
   ]
 }

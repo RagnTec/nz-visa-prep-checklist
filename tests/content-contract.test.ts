@@ -144,6 +144,10 @@ describe('content contract', () => {
         'inz.bringing-children',
         'inz.bringing-family-work-visa'
       ]);
+    expect(sources.filter((source) => source.checkedAt === '2026-09-16').map((source) => source.id))
+      .toEqual(['inz.enhanced-immigration-online']);
+    expect(sources.find((source) => source.id === 'inz.enhanced-immigration-online')?.url)
+      .toBe('https://www.immigration.govt.nz/process-to-apply/applying-for-a-visa/applying-online/enhanced-immigration-online/');
     expect(sources.every((source) => /^\d{4}-\d{2}-\d{2}$/.test(source.checkedAt))).toBe(true);
   });
 
@@ -287,8 +291,8 @@ describe('content contract', () => {
       'study.offer.pending': 'answer_dependent',
       'study.tuitionReceipt': 'answer_dependent',
       'study.tuitionPlan': 'product_organisation_guidance',
-      'study.courseTimeline': 'product_organisation_guidance',
       'study.courseStartPast': 'product_organisation_guidance',
+      'application.onlineForm': 'usually_required',
       'application.timingReview': 'product_organisation_guidance',
       'education.completionEvidence': 'product_organisation_guidance',
       'education.transcripts': 'product_organisation_guidance',
@@ -338,8 +342,8 @@ describe('content contract', () => {
       'study.offer.pending': 'inz_visa',
       'study.tuitionReceipt': 'inz_visa',
       'study.tuitionPlan': 'product_guidance',
-      'study.courseTimeline': 'product_guidance',
       'study.courseStartPast': 'product_guidance',
+      'application.onlineForm': 'inz_visa',
       'application.timingReview': 'product_guidance',
       'education.completionEvidence': 'product_guidance',
       'education.transcripts': 'product_guidance',
@@ -632,6 +636,108 @@ describe('content contract', () => {
     expect(studyConnection?.conditionalGuidanceBlocks?.every((block) =>
       !block.title.startsWith('如果')
     )).toBe(true);
+  });
+
+  it('models the NZ Immigration Online form as an official_form with preparation fields and relations', () => {
+    const onlineForm = items.find((item) => item.id === 'application.onlineForm');
+    expect(onlineForm).toBeDefined();
+    expect(onlineForm?.kind).toBe('official_form');
+    expect(onlineForm?.sourceIds).toEqual([
+      'inz.fee-paying-student',
+      'inz.enhanced-immigration-online'
+    ]);
+    expect(onlineForm?.preparationFields?.map((f) => f.fieldKey)).toEqual([
+      'passportIdentityDetails',
+      'courseDetails',
+      'courseDurationAndDates',
+      'studyModeAndDelivery',
+      'scheduledCourseHolidays',
+      'sponsorSharingId',
+      'healthDeclaration',
+      'emedicalReference'
+    ]);
+    expect(onlineForm?.guidanceDisclaimer).toContain('动态在线表单');
+    expect(onlineForm?.guidanceDisclaimer).toContain('实际填写时展示');
+    expect(onlineForm?.guidanceDisclaimer).toContain('移民局在线系统');
+
+    const courseField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'courseDetails');
+    expect(courseField?.label).toBe('课程名称');
+
+    const sponsorField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'sponsorSharingId');
+    expect(sponsorField?.when).toEqual({
+      field: 'funding.arrangementType',
+      operator: 'equals',
+      value: 'nz_sponsorship'
+    });
+    expect(sponsorField?.readinessSource).toBeUndefined();
+
+    const emedicalField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'emedicalReference');
+    expect(emedicalField?.when).toEqual({
+      field: 'health.evidenceStatus',
+      operator: 'equals',
+      value: 'new_exam_completed'
+    });
+    expect(emedicalField?.readinessSource).toBeUndefined();
+
+    const passportDetailsField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'passportIdentityDetails');
+    expect(passportDetailsField?.readinessSource).toEqual({
+      itemIds: ['identity.passport'],
+      mode: 'any'
+    });
+
+    const courseDurationField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'courseDurationAndDates');
+    expect(courseDurationField?.readinessSource).toEqual({
+      itemIds: ['study.offer'],
+      mode: 'any'
+    });
+
+    const studyModeField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'studyModeAndDelivery');
+    expect(studyModeField?.readinessSource).toEqual({
+      itemIds: ['study.offer'],
+      mode: 'any'
+    });
+
+    const passportItem = items.find((item) => item.id === 'identity.passport');
+    expect(passportItem?.formRelations).toEqual([
+      {
+        formItemId: 'application.onlineForm',
+        role: 'upload_attachment'
+      }
+    ]);
+
+    const offerItem = items.find((item) => item.id === 'study.offer');
+    expect(offerItem?.formRelations).toEqual([
+      {
+        formItemId: 'application.onlineForm',
+        role: 'upload_attachment'
+      }
+    ]);
+
+    const healthItem = items.find((item) => item.id === 'health.review');
+    expect(healthItem?.formRelations).toBeUndefined();
+
+    const policeItem = items.find((item) => item.id === 'character.policeReview');
+    expect(policeItem?.formRelations).toBeUndefined();
+
+    // Verify statusSyncSuggestion on passport field
+    const passportField = onlineForm?.preparationFields?.find((f) => f.fieldKey === 'passportIdentityDetails');
+    expect(passportField?.statusSyncSuggestion).toEqual({
+      sourceItemId: 'identity.passport',
+      allowedTargetStatuses: ['in_progress', 'prepared']
+    });
+
+    // Content contract: any statusSyncSuggestion across all items must reference real items and have valid target statuses
+    for (const checklistItem of items) {
+      for (const field of checklistItem.preparationFields ?? []) {
+        if (field.statusSyncSuggestion) {
+          const targetItem = items.find((i) => i.id === field.statusSyncSuggestion!.sourceItemId);
+          expect(targetItem).toBeDefined();
+          for (const targetStatus of field.statusSyncSuggestion.allowedTargetStatuses ?? []) {
+            expect(['in_progress', 'prepared']).toContain(targetStatus);
+          }
+        }
+      }
+    }
   });
 
   it.each([

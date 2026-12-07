@@ -53,6 +53,10 @@ The workspace helps applicants systematically prepare, organize, and track factu
 7. **Local Export & Print**:
    - JSON backup export for offline storage;
    - Clean, print-optimized stylesheet for paper or PDF generation.
+8. **Official Form Preparation**:
+   - Organizing required information fields for government online application portals with bidirectional status reconciliation.
+9. **Prompt Preparation & Local-Only Model Assistance**:
+   - Generating structured prompt contexts for personal statements and study continuity explanations, with optional loopback-only local AI generation.
 
 ## Non-Goals and Regulatory Boundaries
 
@@ -64,7 +68,7 @@ To maintain strict regulatory compliance and protect applicant safety, this tool
 - **No Outcome Prediction**: Does not predict approval, refusal, risk levels, or processing timelines.
 - **No Sufficiency Decisions**: Does not determine whether submitted or prepared evidence is sufficient or guaranteed to satisfy immigration authorities.
 - **No Tailored Advice**: Does not provide personalised legal, disclosure, or document submission strategies.
-- **No Statement Generation**: Does not generate cover letters, personal statements, declarations, or explanation letters presented as tailored advice.
+- **No Statement Generation as Tailored Advice**: Does not generate cover letters, personal statements, declarations, or explanation letters presented as tailored advice; generated drafts remain subject to applicant verification.
 - **No Form Submission**: Does not autofill or submit applications to government immigration portals or consular systems.
 - **No Government Impersonation**: Does not represent or impersonate any government agency, visa department, or licensed immigration professional.
 

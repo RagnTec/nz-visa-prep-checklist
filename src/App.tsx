@@ -16,8 +16,12 @@ import {
   type ChecklistRule,
   type ChecklistStatus,
   type OfficialSource,
+  type PreparationFieldReadiness,
+  type PreparationFieldStatus,
   type SavedProject
 } from './domain/types';
+import { buildPreparationFieldKey } from './domain/preparationFieldState';
+import { deriveEffectiveChecklistStatuses } from './domain/preparationReadiness';
 import type { Workspace } from './domain/workspace';
 import { addPersonToWorkspace } from './domain/workspace';
 import {
@@ -30,7 +34,16 @@ import {
   type SavedWorkspaceReadResult,
   createSavedWorkspace
 } from './domain/workspacePersistence';
-import { deleteProject, loadProject, loadWorkspace, saveProject, saveWorkspace } from './storage/db';
+import {
+  deleteProject,
+  deleteProjectAndSaveWorkspace,
+  createProjectAndWorkspace,
+  loadProject,
+  loadWorkspaceWithGeneration,
+  saveProject,
+  saveWorkspace,
+  StaleWriteGenerationError
+} from './storage/db';
 import type { SavedProjectReadResult } from './storage/projectMigration';
 import { clearSavedScrollPosition } from './storage/uiScroll';
 import { clearSavedSurveyPage } from './storage/uiSurveyPage';
@@ -57,6 +70,13 @@ import type { SurveyProgress } from './components/SurveyWorkflowView';
 import { TrialDisclosure } from './components/TrialDisclosure';
 import { buildApplicationHubReadModel } from './domain/applicationHub';
 import { loadWorkspaceApplicationForSwitch } from './domain/workspaceApplicationRuntime';
+import { HomeNavigationHero } from './components/HomeNavigationHero';
+import { GuideHubView } from './components/GuideHubView';
+import { RouteSnapshotView } from './components/RouteSnapshotView';
+import { DiscoveryScaffoldView } from './components/DiscoveryScaffoldView';
+import { ProductShellHeader, type ProductArea } from './components/ProductShellHeader';
+import { EnsureLocaleProvider, useI18n } from './i18n/LocaleContext';
+import { type DiscoveryAnswers, createEmptyDiscoveryAnswers } from './domain/discoveryTypes';
 
 const storageUnavailableMessage = '无法使用浏览器本地存储。你仍可继续使用，但本次内容可能无法自动保存。';
 const restartFailedMessage = '无法清除浏览器中的旧项目。请检查浏览器存储设置后重试。';
@@ -106,11 +126,21 @@ function downloadProject(project: SavedProject, fileName: string) {
 }
 
 export default function App() {
+  return (
+    <EnsureLocaleProvider>
+      <AppContent />
+    </EnsureLocaleProvider>
+  );
+}
+
+function AppContent() {
+  const { locale, t } = useI18n();
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [pendingRouteId, setPendingRouteId] = useState<string | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>('default');
   const [answers, setAnswers] = useState<Record<string, unknown> | null>(null);
   const [statuses, setStatuses] = useState<Record<string, ChecklistStatus>>({});
+  const [preparationFieldStatuses, setPreparationFieldStatuses] = useState<Record<string, PreparationFieldStatus>>({});
   const [surveyCompleted, setSurveyCompleted] = useState<boolean>(false);
   const [surveyProgressSummary, setSurveyProgressSummary] = useState<string | null>(null);
   const [surveyStepProgress, setSurveyStepProgress] = useState<{ currentStep: number; totalSteps: number } | null>(null);
@@ -133,6 +163,11 @@ export default function App() {
   const isDeletingRef = useRef(false);
   const [restored, setRestored] = useState(false);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
+  const [navView, setNavView] = useState<'home' | 'guide-hub' | 'route-snapshot' | 'discovery-scaffold'>('home');
+  const [snapshotRouteId, setSnapshotRouteId] = useState<string | null>(null);
+  const [discoveryAnswers, setDiscoveryAnswers] = useState<DiscoveryAnswers>(createEmptyDiscoveryAnswers);
+  const [guideHubInitialMode, setGuideHubInitialMode] = useState<'related' | 'all'>('all');
+  const [discoveryInitialStep, setDiscoveryInitialStep] = useState<1 | 'review'>(1);
 
   const pendingSave = useRef<Promise<void>>(Promise.resolve());
   const pendingSaveErrorRef = useRef<unknown>(null);
@@ -141,25 +176,105 @@ export default function App() {
   activeProjectIdRef.current = activeProjectId;
   const statusesRef = useRef(statuses);
   statusesRef.current = statuses;
+  const preparationFieldStatusesRef = useRef(preparationFieldStatuses);
+  preparationFieldStatusesRef.current = preparationFieldStatuses;
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const restartActive = useRef(false);
   const restartOperation = useRef<Promise<void> | null>(null);
   const isNewGenerationRef = useRef(false);
   const mounted = useRef(true);
+  const restoreGenerationRef = useRef<number>(0);
+  const staleWriteBlockedRef = useRef(false);
+
+  const handleFlushPendingSaves = useCallback(async () => {
+    await pendingSave.current;
+    if (pendingSaveErrorRef.current) {
+      throw pendingSaveErrorRef.current;
+    }
+  }, []);
+
+  const handleWorkspaceRestoreComplete = useCallback(async () => {
+    staleWriteBlockedRef.current = true;
+    pendingSaveErrorRef.current = null;
+    persistedProjectBase.current = {};
+    activeProjectIdRef.current = null;
+    setActiveProjectId(null);
+    setSelectedRouteId(null);
+    setPendingRouteId(null);
+    answersRef.current = null;
+    setAnswers(null);
+    statusesRef.current = {};
+    setStatuses({});
+    preparationFieldStatusesRef.current = {};
+    setPreparationFieldStatuses({});
+    setSurveyCompleted(false);
+    setCompatibilityProject(null);
+    setIsViewingPersonProfile(false);
+    setCreatingForPersonId(null);
+    setPersonRouteCreationError(null);
+    setApplicationSwitchError(null);
+    setStorageMessage(null);
+    clearSavedActiveApplicationId();
+    setSavedWorkspaceView('hub');
+    setIsViewingApplicationHub(true);
+
+    try {
+      const loaded = await loadWorkspaceWithGeneration('default');
+      const reloaded = loaded.readResult;
+      restoreGenerationRef.current = loaded.restoreGeneration;
+      staleWriteBlockedRef.current = false;
+      setWorkspaceReadResult(reloaded);
+      if (reloaded.kind === 'current' || reloaded.kind === 'empty') {
+        setActiveWorkspace(reloaded.workspace);
+        const map: Record<string, SavedProject> = {};
+        const loadedProjects = await Promise.all(
+          reloaded.workspace.applications.map(async (app) => {
+            const res = await loadProject(app.applicationId);
+            return res && res.kind === 'current' ? res.project : null;
+          })
+        );
+        loadedProjects.forEach((proj) => {
+          if (proj && proj.id) map[proj.id] = proj;
+        });
+        setHubProjects(map);
+      } else {
+        setActiveWorkspace(null);
+        setHubProjects({});
+      }
+    } catch {
+      setWorkspaceReadResult({
+        kind: 'invalid',
+        errors: ['无法读取本地工作区存储。'],
+        rawData: null,
+        reason: 'read_failed'
+      });
+      setActiveWorkspace(null);
+      setHubProjects({});
+    }
+  }, []);
+
   const [surveyRetryKey, setSurveyRetryKey] = useState<number>(0);
 
   const queueProjectSave = useCallback((project: SavedProject) => {
+    if (staleWriteBlockedRef.current) return;
+    const expectedRestoreGeneration = restoreGenerationRef.current;
+
     pendingSave.current = pendingSave.current
-      .then(() => saveProject(project))
+      .then(() => saveProject(project, { expectedRestoreGeneration }))
       .then(() => {
         pendingSaveErrorRef.current = null;
       })
       .catch((error) => {
         pendingSaveErrorRef.current = error ?? new Error('Save project failed');
+        if (error instanceof StaleWriteGenerationError) {
+          staleWriteBlockedRef.current = true;
+          if (mounted.current) setStorageMessage(t('staleWriteError'));
+          return;
+        }
         if (mounted.current) setStorageMessage(storageUnavailableMessage);
       });
-  }, []);
+  }, [t]);
 
   const activeRoutePack: RoutePack | null = useMemo(() => {
     if (!selectedRouteId) return null;
@@ -167,8 +282,8 @@ export default function App() {
   }, [selectedRouteId]);
 
   const groupedRouteOptions = useMemo(
-    () => groupRouteOptionsByJurisdiction(SUPPORTED_ROUTE_OPTIONS),
-    []
+    () => groupRouteOptionsByJurisdiction(SUPPORTED_ROUTE_OPTIONS, locale),
+    [locale]
   );
 
   const handleAnswersDraftChange = useCallback(
@@ -186,6 +301,7 @@ export default function App() {
           surveyCompleted: false,
           answers: draftAnswers,
           statuses: statusesRef.current,
+          preparationFieldStatuses: preparationFieldStatusesRef.current,
           updatedAt: new Date().toISOString()
         };
         queueProjectSave(project);
@@ -217,6 +333,7 @@ export default function App() {
           surveyCompleted: true,
           answers: mergedAnswers,
           statuses: statusesRef.current,
+          preparationFieldStatuses: preparationFieldStatusesRef.current,
           updatedAt: new Date().toISOString()
         };
         queueProjectSave(project);
@@ -245,8 +362,12 @@ export default function App() {
     void (async () => {
       let loadedWorkspaceRecord: SavedWorkspaceReadResult | null = null;
       try {
-        loadedWorkspaceRecord = await loadWorkspace('default');
+        const loaded = await loadWorkspaceWithGeneration('default');
+        loadedWorkspaceRecord = loaded.readResult;
         if (active) {
+          restoreGenerationRef.current = loaded.restoreGeneration;
+        }
+        if (active && loadedWorkspaceRecord) {
           setWorkspaceReadResult(loadedWorkspaceRecord);
           if (loadedWorkspaceRecord.kind === 'current' || loadedWorkspaceRecord.kind === 'empty') {
             setActiveWorkspace(loadedWorkspaceRecord.workspace);
@@ -257,7 +378,8 @@ export default function App() {
           setWorkspaceReadResult({
             kind: 'invalid',
             errors: ['无法读取本地工作区存储。'],
-            rawData: null
+            rawData: null,
+            reason: 'read_failed'
           });
         }
       }
@@ -333,6 +455,9 @@ export default function App() {
                 setSelectedRouteId(routeId);
                 setAnswers(normalizedAnswers);
                 setStatuses(loadedProject.project.statuses);
+                const prepStatuses = loadedProject.project.preparationFieldStatuses ?? {};
+                preparationFieldStatusesRef.current = prepStatuses;
+                setPreparationFieldStatuses(prepStatuses);
                 setSurveyCompleted(isCompleted);
                 setIsViewingApplicationHub(false);
                 projectLoadedSuccessfully = true;
@@ -372,6 +497,9 @@ export default function App() {
               setSelectedRouteId(routeId);
               setAnswers(normalizedAnswers);
               setStatuses(legacyProject.project.statuses);
+              const legacyPrepStatuses = legacyProject.project.preparationFieldStatuses ?? {};
+              preparationFieldStatusesRef.current = legacyPrepStatuses;
+              setPreparationFieldStatuses(legacyPrepStatuses);
               setSurveyCompleted(isCompleted);
               setIsViewingApplicationHub(false);
               projectLoadedSuccessfully = true;
@@ -392,6 +520,8 @@ export default function App() {
         setSelectedRouteId(null);
         setAnswers(null);
         setStatuses({});
+        preparationFieldStatusesRef.current = {};
+        setPreparationFieldStatuses({});
         setSurveyCompleted(false);
 
         if (workspaceApps.length > 0) {
@@ -461,10 +591,11 @@ export default function App() {
       surveyCompleted: true,
       answers,
       statuses,
+      preparationFieldStatuses,
       updatedAt: new Date().toISOString()
     };
     queueProjectSave(project);
-  }, [activeRoutePack, answers, checklistAvailable, compatibilityProject, queueProjectSave, statuses]);
+  }, [activeRoutePack, answers, checklistAvailable, compatibilityProject, preparationFieldStatuses, queueProjectSave, statuses]);
 
   function selectRoute(routeId: string) {
     setPendingRouteId(routeId);
@@ -483,11 +614,16 @@ export default function App() {
     const applicationId = generateApplicationId();
 
     try {
-      const creationResult = await createWorkspaceApplication(currentWorkspace, {
-        applicationId,
-        routeId: pendingRouteId,
-        applicant
-      });
+      const expectedRestoreGeneration = restoreGenerationRef.current;
+      const creationResult = await createWorkspaceApplication(
+        currentWorkspace,
+        {
+          applicationId,
+          routeId: pendingRouteId,
+          applicant
+        },
+        (project, workspace) => createProjectAndWorkspace(project, workspace, { expectedRestoreGeneration })
+      );
 
       if (!creationResult.success) {
         setApplicantErrorMessage(creationResult.error);
@@ -508,6 +644,8 @@ export default function App() {
       setSelectedRouteId(pendingRouteId);
       setAnswers({});
       setStatuses({});
+      preparationFieldStatusesRef.current = {};
+      setPreparationFieldStatuses({});
       setSurveyCompleted(false);
       setPendingRouteId(null);
       setApplicantErrorMessage(null);
@@ -548,9 +686,11 @@ export default function App() {
 
       try {
         if (isWorkspaceBacked && currentWorkspace) {
+          const expectedRestoreGeneration = restoreGenerationRef.current;
           const deletionResult = await deleteWorkspaceApplication(
             currentWorkspace,
-            deletingProjectId
+            deletingProjectId,
+            (projectId, workspace) => deleteProjectAndSaveWorkspace(projectId, workspace, { expectedRestoreGeneration })
           );
           if (!deletionResult.success) {
             if (mounted.current) setStorageMessage(restartFailedMessage);
@@ -561,7 +701,7 @@ export default function App() {
             savedWorkspace: deletionResult.savedWorkspace
           };
         } else {
-          await deleteProject(deletingProjectId);
+          await deleteProject(deletingProjectId, { expectedRestoreGeneration: restoreGenerationRef.current });
         }
       } catch {
         if (mounted.current) setStorageMessage(restartFailedMessage);
@@ -582,6 +722,8 @@ export default function App() {
         activeProjectIdRef.current = 'default';
         setAnswers(null);
         setStatuses({});
+        preparationFieldStatusesRef.current = {};
+        setPreparationFieldStatuses({});
         setSelectedRouteId(null);
         setPendingRouteId(null);
         setSurveyCompleted(false);
@@ -630,6 +772,7 @@ export default function App() {
       surveyCompleted: true,
       answers,
       statuses,
+      preparationFieldStatuses,
       updatedAt: new Date().toISOString()
     };
     downloadProject(project, activeRoutePack.defaultExportFileName);
@@ -653,9 +796,20 @@ export default function App() {
     const trimmedTargetAppId = targetApplicationId.trim();
     if (!trimmedTargetAppId) return;
 
-    if (trimmedTargetAppId === activeProjectIdRef.current) {
+    const isRuntimeHydratedForTarget =
+      trimmedTargetAppId === activeProjectIdRef.current &&
+      selectedRouteId !== null &&
+      activeRoutePack !== null &&
+      persistedProjectBase.current !== null &&
+      persistedProjectBase.current.id === trimmedTargetAppId;
+
+    if (isRuntimeHydratedForTarget) {
       setIsViewingApplicationHub(false);
+      setIsViewingPersonProfile(false);
+      setCreatingForPersonId(null);
+      setPersonRouteCreationError(null);
       setApplicationSwitchError(null);
+      setSavedWorkspaceView('application');
       return;
     }
 
@@ -717,6 +871,9 @@ export default function App() {
       setAnswers(normalizedAnswers);
       statusesRef.current = targetProject.statuses;
       setStatuses(targetProject.statuses);
+      const targetPrepStatuses = targetProject.preparationFieldStatuses ?? {};
+      preparationFieldStatusesRef.current = targetPrepStatuses;
+      setPreparationFieldStatuses(targetPrepStatuses);
       setSurveyCompleted(isCompleted);
 
       isNewGenerationRef.current = false;
@@ -731,7 +888,7 @@ export default function App() {
       isSwitchingRef.current = false;
       setSwitchingApplicationId(null);
     }
-  }, [effectiveWorkspace]);
+  }, [effectiveWorkspace, selectedRouteId, activeRoutePack]);
 
   const handleStartCreateApplicationForPerson = useCallback((personId: string) => {
     if (!personId || typeof personId !== 'string') return;
@@ -789,7 +946,7 @@ export default function App() {
         updatedAt: now
       });
 
-      await saveWorkspace(savedWorkspace);
+      await saveWorkspace(savedWorkspace, { expectedRestoreGeneration: restoreGenerationRef.current });
 
       setActiveWorkspace(updatedWorkspace);
       setWorkspaceReadResult({
@@ -848,11 +1005,16 @@ export default function App() {
       const targetPerson = matchingPeople[0];
       const applicationId = generateApplicationId();
 
-      const creationResult = await createWorkspaceApplication(effectiveWorkspace, {
-        applicationId,
-        routeId: trimmedRouteId,
-        applicant: { kind: 'existing', personId: targetPerson.personId }
-      });
+      const expectedRestoreGeneration = restoreGenerationRef.current;
+      const creationResult = await createWorkspaceApplication(
+        effectiveWorkspace,
+        {
+          applicationId,
+          routeId: trimmedRouteId,
+          applicant: { kind: 'existing', personId: targetPerson.personId }
+        },
+        (project, workspace) => createProjectAndWorkspace(project, workspace, { expectedRestoreGeneration })
+      );
 
       if (!creationResult.success) {
         setPersonRouteCreationError('创建新申请失败，本地数据未更新。');
@@ -933,7 +1095,12 @@ export default function App() {
         return;
       }
 
-      const deletionResult = await deleteWorkspaceApplication(effectiveWorkspace, trimmedTargetId);
+      const expectedRestoreGeneration = restoreGenerationRef.current;
+      const deletionResult = await deleteWorkspaceApplication(
+        effectiveWorkspace,
+        trimmedTargetId,
+        (projectId, workspace) => deleteProjectAndSaveWorkspace(projectId, workspace, { expectedRestoreGeneration })
+      );
 
       if (!deletionResult.success) {
         setApplicationSwitchError('删除申请失败，本地数据未发生变更。');
@@ -1015,7 +1182,112 @@ export default function App() {
     };
   }, [isViewingApplicationHub, effectiveWorkspace]);
 
-  if (!restored) return <p className="loading">正在读取本地项目…</p>;
+  if (!restored) return <p className="loading">{t('loadingProject')}</p>;
+
+  const activeArea: ProductArea =
+    navView === 'guide-hub' || navView === 'route-snapshot'
+      ? 'guide'
+      : navView === 'discovery-scaffold'
+      ? 'discovery'
+      : isViewingApplicationHub
+      ? 'hub'
+      : selectedRouteId || pendingRouteId
+      ? 'prep'
+      : 'home';
+
+  const shellHeader = (
+    <ProductShellHeader
+      activeArea={activeArea}
+      onOpenHome={() => {
+        setNavView('home');
+        setIsViewingApplicationHub(false);
+        setIsViewingPersonProfile(false);
+        setPendingRouteId(null);
+      }}
+      onOpenGuide={() => {
+        setGuideHubInitialMode('all');
+        setNavView('guide-hub');
+      }}
+      onOpenDiscovery={() => {
+        setDiscoveryInitialStep(1);
+        setNavView('discovery-scaffold');
+      }}
+      onOpenPrep={() => {
+        setNavView('home');
+        if (!selectedRouteId) {
+          const el = document.getElementById('route-selection-section');
+          el?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }}
+    />
+  );
+
+  if (navView === 'guide-hub') {
+    return (
+      <main className="app-shell">
+        {shellHeader}
+        <TrialDisclosure />
+        <GuideHubView
+          discoveryAnswers={discoveryAnswers}
+          initialMode={guideHubInitialMode}
+          onOpenDiscovery={() => {
+            setDiscoveryInitialStep('review');
+            setNavView('discovery-scaffold');
+          }}
+          onSelectRoute={(routeId) => {
+            setSnapshotRouteId(routeId);
+            setNavView('route-snapshot');
+          }}
+          onStartPreparation={(routeId) => {
+            setNavView('home');
+            setSnapshotRouteId(null);
+            selectRoute(routeId);
+          }}
+          onBackHome={() => setNavView('home')}
+        />
+        <footer>{defaultFooterDisclaimer}</footer>
+      </main>
+    );
+  }
+
+  if (navView === 'route-snapshot' && snapshotRouteId) {
+    return (
+      <main className="app-shell">
+        {shellHeader}
+        <TrialDisclosure />
+        <RouteSnapshotView
+          routeId={snapshotRouteId}
+          onBackToHub={() => setNavView('guide-hub')}
+          onStartPreparation={(routeId) => {
+            setNavView('home');
+            setSnapshotRouteId(null);
+            selectRoute(routeId);
+          }}
+        />
+        <footer>{defaultFooterDisclaimer}</footer>
+      </main>
+    );
+  }
+
+  if (navView === 'discovery-scaffold') {
+    return (
+      <main className="app-shell">
+        {shellHeader}
+        <TrialDisclosure />
+        <DiscoveryScaffoldView
+          answers={discoveryAnswers}
+          initialStep={discoveryInitialStep}
+          onAnswersChange={setDiscoveryAnswers}
+          onOpenGuideHub={() => {
+            setGuideHubInitialMode('related');
+            setNavView('guide-hub');
+          }}
+          onBackHome={() => setNavView('home')}
+        />
+        <footer>{defaultFooterDisclaimer}</footer>
+      </main>
+    );
+  }
 
   if (compatibilityProject) {
     let message: string;
@@ -1074,6 +1346,7 @@ export default function App() {
           workspace={effectiveWorkspace}
           person={currentPerson}
           onBack={() => setIsViewingPersonProfile(false)}
+          expectedRestoreGeneration={restoreGenerationRef.current}
         />
         <footer>{defaultFooterDisclaimer}</footer>
       </main>
@@ -1089,26 +1362,27 @@ export default function App() {
 
     return (
       <main className="app-shell">
+        {shellHeader}
         <TrialDisclosure />
         <ApplicationHubView
           model={hubModel}
+          beforeDataOperation={handleFlushPendingSaves}
+          onRestoreComplete={handleWorkspaceRestoreComplete}
           onBack={() => {
-            setIsViewingApplicationHub(false);
-            setApplicationSwitchError(null);
-            setCreatingForPersonId(null);
-            setPersonRouteCreationError(null);
             if (activeProjectId) {
-              setSavedWorkspaceView('application');
+              void handleOpenApplication(activeProjectId);
             } else {
+              setIsViewingApplicationHub(false);
+              setApplicationSwitchError(null);
+              setCreatingForPersonId(null);
+              setPersonRouteCreationError(null);
               setSavedWorkspaceView('route-selection');
             }
           }}
           onReturnToActiveApplication={() => {
-            setIsViewingApplicationHub(false);
-            setApplicationSwitchError(null);
-            setCreatingForPersonId(null);
-            setPersonRouteCreationError(null);
-            setSavedWorkspaceView('application');
+            if (activeProjectId) {
+              void handleOpenApplication(activeProjectId);
+            }
           }}
           onNavigateHome={() => {
             setIsViewingApplicationHub(false);
@@ -1138,6 +1412,7 @@ export default function App() {
       const routeOption = SUPPORTED_ROUTE_OPTIONS.find((o) => o.routeId === pendingRouteId);
       return (
         <main className="app-shell">
+          {shellHeader}
           <TrialDisclosure />
           <ApplicantSelectionView
             routeLabel={routeOption?.label ?? pendingRouteId}
@@ -1163,15 +1438,25 @@ export default function App() {
 
     return (
       <main className="app-shell">
+        {shellHeader}
         <TrialDisclosure />
-        <section className="hero">
-          <p className="eyebrow">本地优先 · 官方来源可追溯</p>
-          <h1>签证材料准备清单</h1>
-          <p>请选择你计划准备的签证或许可类型。回答少量关键问题，生成针对你个人情况的材料准备任务。你的答案只保存在当前浏览器。</p>
-        </section>
-        <section className="route-choice-card">
+        <HomeNavigationHero
+          onOpenGuideHub={() => {
+            setGuideHubInitialMode('all');
+            setNavView('guide-hub');
+          }}
+          onOpenDiscoveryScaffold={() => {
+            setDiscoveryInitialStep(1);
+            setNavView('discovery-scaffold');
+          }}
+          onScrollToPreparation={() => {
+            const el = document.getElementById('route-selection-section');
+            el?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+        <section id="route-selection-section" className="route-choice-card">
           <div className="route-choice-sticky-header">
-            <h2 style={{ margin: 0 }}>选择申请路线</h2>
+            <h2 style={{ margin: 0 }}>{t('selectRouteHeading')}</h2>
             {hasExistingWorkspaceData ? (
               <button
                 type="button"
@@ -1181,7 +1466,7 @@ export default function App() {
                   setSavedWorkspaceView('hub');
                 }}
               >
-                申请中心
+                {t('applicationHubButton')}
               </button>
             ) : null}
           </div>
@@ -1204,13 +1489,20 @@ export default function App() {
       : (selectedRouteId ?? ''));
 
   if (checklistAvailable) {
+    const effectiveChecklistStatuses = deriveEffectiveChecklistStatuses(
+      items,
+      statuses,
+      preparationFieldStatuses,
+      answers
+    );
     const checklistCompleteCount = items.filter((item) =>
-      ['prepared', 'not_applicable'].includes(statuses[item.id] ?? 'not_started')
+      ['prepared', 'not_applicable'].includes(effectiveChecklistStatuses[item.id] ?? 'not_started')
     ).length;
     const checklistProgressSummary = `材料清单 · ${checklistCompleteCount} / ${items.length} 已处理`;
 
     return (
       <>
+        {shellHeader}
         {currentPerson ? (
           <ApplicationContextBar
             applicantDisplayName={currentPerson.displayName}
@@ -1231,6 +1523,22 @@ export default function App() {
           onStatusChange={(id, status) => setStatuses((current) => ({ ...current, [id]: status }))}
           onRestart={restartProject}
           onExport={exportProject}
+          answers={answers}
+          preparationFieldStatuses={preparationFieldStatuses}
+          onPreparationFieldStatusChange={(formItemId, fieldKey, status) => {
+            const key = buildPreparationFieldKey(formItemId, fieldKey);
+            setPreparationFieldStatuses((prev) => {
+              const updated = {
+                ...prev,
+                [key]: {
+                  ...prev[key],
+                  status
+                }
+              };
+              preparationFieldStatusesRef.current = updated;
+              return updated;
+            });
+          }}
           isNewGeneration={isNewGenerationRef.current}
           projectId={activeProjectId ?? undefined}
           eyebrow={activeRoutePack.eyebrow}
@@ -1239,6 +1547,7 @@ export default function App() {
           applicantDisplayName={currentPerson ? undefined : undefined}
           onViewProfile={undefined}
           onViewHub={undefined}
+          routePack={activeRoutePack}
         />
       </>
     );
@@ -1246,6 +1555,7 @@ export default function App() {
 
   return (
     <>
+      {shellHeader}
       {currentPerson ? (
         <ApplicationContextBar
           applicantDisplayName={currentPerson.displayName}

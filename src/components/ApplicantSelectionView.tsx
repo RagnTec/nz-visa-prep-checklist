@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ApplicantSelection } from '../domain/workspaceApplicationCreation';
 import type { SavedWorkspaceReadResult } from '../domain/workspacePersistence';
+import { useI18n } from '../i18n/LocaleContext';
 
 interface ApplicantSelectionViewProps {
   readonly routeLabel: string;
@@ -28,7 +29,9 @@ export function ApplicantSelectionView({
   onBack,
   errorMessage
 }: ApplicantSelectionViewProps) {
+  const { locale, t } = useI18n();
   const isInvalid = workspaceReadResult?.kind === 'invalid';
+  const isReadFailed = workspaceReadResult?.kind === 'invalid' && workspaceReadResult.reason === 'read_failed';
   const isFuture = workspaceReadResult?.kind === 'future';
   const people =
     workspaceReadResult?.kind === 'current' || workspaceReadResult?.kind === 'empty'
@@ -48,14 +51,14 @@ export function ApplicantSelectionView({
   if (isInvalid) {
     return (
       <section className="applicant-card">
-        <h2>选择或创建申请人</h2>
-        <div className="route-badge">申请路线：{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
+        <h2>{t('applicantSelectTitle')}</h2>
+        <div className="route-badge">{t('applicantRoutePrefix')}{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
         <p className="warning" role="alert">
-          无法读取本地工作区数据（格式或引用无效）。为避免损坏数据，暂无法在此工作区创建新申请。
+          {isReadFailed ? t('applicantWorkspaceReadFailed') : t('applicantWorkspaceInvalid')}
         </p>
         <div className="actions">
           <button type="button" className="secondary" onClick={onBack}>
-            返回选择路线
+            {t('applicantBackToRoutes')}
           </button>
         </div>
       </section>
@@ -65,14 +68,16 @@ export function ApplicantSelectionView({
   if (isFuture) {
     return (
       <section className="applicant-card">
-        <h2>选择或创建申请人</h2>
-        <div className="route-badge">申请路线：{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
+        <h2>{t('applicantSelectTitle')}</h2>
+        <div className="route-badge">{t('applicantRoutePrefix')}{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
         <p className="warning" role="alert">
-          此本地工作区由较新版本创建（版本 {workspaceReadResult.schemaVersion}），当前版本无法在此工作区创建新申请。
+          {locale === 'en'
+            ? t('applicantWorkspaceFuture')
+            : `此本地工作区由较新版本创建（版本 ${workspaceReadResult.schemaVersion}），当前版本无法在此工作区创建新申请。`}
         </p>
         <div className="actions">
           <button type="button" className="secondary" onClick={onBack}>
-            返回选择路线
+            {t('applicantBackToRoutes')}
           </button>
         </div>
       </section>
@@ -87,14 +92,14 @@ export function ApplicantSelectionView({
 
     if (selectionMode === 'existing') {
       if (!selectedPersonId) {
-        setLocalValidation('请选择一位已有的申请人。');
+        setLocalValidation(t('applicantSelectExistingError'));
         return;
       }
       applicant = { kind: 'existing', personId: selectedPersonId };
     } else {
       const trimmedName = newPersonName.trim();
       if (!trimmedName) {
-        setLocalValidation('请输入申请人的姓名或称呼。');
+        setLocalValidation(t('hubPersonNameRequired'));
         return;
       }
       applicant = {
@@ -116,8 +121,8 @@ export function ApplicantSelectionView({
 
   return (
     <section className="applicant-card">
-      <h2>选择或创建申请人</h2>
-      <div className="route-badge">申请路线：{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
+      <h2>{t('applicantSelectTitle')}</h2>
+      <div className="route-badge">{t('applicantRoutePrefix')}{routeLabel}{officialName ? `（${officialName}）` : ''}</div>
       {routeDescription ? <p className="route-option-desc">{routeDescription}</p> : null}
 
       {errorMessage ? (
@@ -135,7 +140,7 @@ export function ApplicantSelectionView({
       <form onSubmit={handleSubmit}>
         {people.length > 0 ? (
           <div className="applicant-section">
-            <h3>选择申请人</h3>
+            <h3>{t('applicantChooseSection')}</h3>
             <div className="people-options">
               <label className="person-option-label">
                 <input
@@ -148,7 +153,7 @@ export function ApplicantSelectionView({
                     setLocalValidation(null);
                   }}
                 />
-                <span>选择已有申请人</span>
+                <span>{t('applicantModeExisting')}</span>
               </label>
 
               {selectionMode === 'existing' ? (
@@ -182,7 +187,7 @@ export function ApplicantSelectionView({
                     setLocalValidation(null);
                   }}
                 />
-                <span>添加新申请人</span>
+                <span>{t('applicantModeNew')}</span>
               </label>
             </div>
           </div>
@@ -190,16 +195,14 @@ export function ApplicantSelectionView({
 
         {selectionMode === 'new' ? (
           <div className="applicant-section">
-            <h3>{people.length === 0 ? '填写申请人信息' : '新申请人姓名或称呼'}</h3>
+            <h3>{people.length === 0 ? t('applicantFirstPersonTitle') : t('applicantNewPersonTitle')}</h3>
             <p style={{ color: '#52666d', fontSize: '.9rem', margin: '.25rem 0 .75rem' }}>
-              {people.length === 0
-                ? '工作区中尚无人员记录。请填写第一位申请人的姓名或称呼：'
-                : '输入新申请人的姓名或称呼（仅保存在当前浏览器）：'}
+              {people.length === 0 ? t('applicantFirstPersonPrompt') : t('applicantNewPersonPrompt')}
             </p>
             <input
               type="text"
               className="new-person-input"
-              placeholder="例如：张三、Alice"
+              placeholder={t('hubPersonPlaceholder')}
               value={newPersonName}
               onChange={(e) => {
                 setNewPersonName(e.target.value);
@@ -213,10 +216,10 @@ export function ApplicantSelectionView({
 
         <div className="actions">
           <button type="submit" disabled={submitting}>
-            {submitting ? '正在创建申请…' : '创建并开始准备'}
+            {submitting ? t('applicantSubmitting') : t('applicantCreateAndStart')}
           </button>
           <button type="button" className="secondary" onClick={onBack} disabled={submitting}>
-            返回选择路线
+            {t('applicantBackToRoutes')}
           </button>
         </div>
       </form>

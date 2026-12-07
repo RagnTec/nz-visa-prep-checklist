@@ -6,6 +6,7 @@ import {
 } from '../content/registry';
 import { RouteSelectionGroups } from './RouteSelectionGroups';
 import type { Person } from '../domain/workspace';
+import { useI18n } from '../i18n/LocaleContext';
 
 export interface PersonApplicationRouteViewProps {
   readonly person: Person;
@@ -24,22 +25,27 @@ export function PersonApplicationRouteView({
   errorMessage,
   routeOptions = SUPPORTED_ROUTE_OPTIONS
 }: PersonApplicationRouteViewProps) {
+  const { locale, t } = useI18n();
   const groupedRoutes = useMemo(
-    () => groupRouteOptionsByJurisdiction(routeOptions),
-    [routeOptions]
+    () => groupRouteOptionsByJurisdiction(routeOptions, locale),
+    [routeOptions, locale]
   );
 
   return (
     <section className="route-choice-card">
       <div className="route-choice-sticky-header">
         <div>
-          <h2 style={{ margin: 0, marginBottom: '.35rem' }}>选择申请路线</h2>
+          <h2 style={{ margin: 0, marginBottom: '.35rem' }}>{t('personRouteTitle')}</h2>
           <p style={{ margin: 0, color: '#4b6269', fontSize: '0.95rem' }}>
-            为申请人 <strong>{person.displayName}</strong> 创建新的签证申请
+            {locale === 'en' ? (
+              <>Create a new visa application for <strong>{person.displayName}</strong></>
+            ) : (
+              <>为申请人 <strong>{person.displayName}</strong> 创建新的签证申请</>
+            )}
           </p>
         </div>
         <button type="button" className="secondary" onClick={onBack} disabled={isCreating}>
-          返回申请中心
+          {t('personRouteBackHub')}
         </button>
       </div>
 

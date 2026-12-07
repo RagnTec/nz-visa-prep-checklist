@@ -197,7 +197,6 @@ describe('student visa checklist rules', () => {
       const result = generateChecklist(withEffects, items, rules);
       const pastDateItem = result.find((item) => item.id === 'study.courseStartPast');
 
-      expect(result.map((item) => item.id)).toContain('study.courseTimeline');
       expect(pastDateItem?.guidanceBlocks?.map((block) => block.id))
         .toEqual([expectedGuidanceId]);
     }

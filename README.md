@@ -22,10 +22,14 @@ Live Demo:
 
 - **Guided route-specific questionnaires**: Collects factual background questions tailored to specific visa routes.
 - **Personalized checklists**: Generates deterministic, circumstance-dependent preparation checklists using pure rule evaluation.
+- **Official form preparation**: Tracks required information fields for official online application forms with bidirectional readiness reconciliation.
+- **Prompt preparation & local model workflow**: Prepares structured, contextual prompts for application explanations with optional generation via your own local loopback LLM (OpenAI-compatible) with zero data leaving your machine.
 - **Multiple applicants & multiple applications**: Supports managing multiple applicants and separate applications within a single local workspace.
 - **Application Center**: Provides an overview of all applicants, their associated visa applications, and active preparation progress.
 - **Per-application survey resume continuity**: Automatically preserves questionnaire progression per application so you can pick up where you left off.
 - **Browser-local storage**: Keeps all user responses and progress strictly inside the browser without requiring an account.
+
+*(Note: Exploratory route discovery hubs and matching questionnaires are currently maintained on the primary development line and deferred from this preparation-focused release.)*
 
 ### Current application routes
 
@@ -141,10 +145,14 @@ This project is licensed under the [MIT License](LICENSE). Third-party dependenc
 
 - **路线专属引导式问卷**：收集针对具体签证路线的事实性背景信息。
 - **个性化材料清单**：基于纯函数规则计算，根据问卷答案确定性生成针对具体情况的材料清单。
+- **官方网申表格预填准备**：针对在线申请表字段提供结构化准备跟踪，并与清单状态双向对齐。
+- **提示词准备与本地模型辅助**：生成结构化背景说明提示词，支持一键复制或直连用户本地 Loopback 模型（OpenAI 兼容接口），全程数据不出本机。
 - **多申请人与多申请管理**：支持在单个本地工作区中管理多个申请人及其各自独立的签证申请。
 - **申请中心**：集中展示所有申请人、名下签证申请及其材料准备进度的全局概览。
 - **问卷断点续答**：按申请自动保存问卷作答进度，重新打开或切换申请时即可无缝恢复。
 - **浏览器本地存储**：所有问答与清单进度严格保存在浏览器本地，无需注册或登录账户。
+
+*（注：签证路线全局知识库与探索问卷目前在主仓持续演进，当前 Prep 版本专注于已确定路线的材料准备、表单信息核对与清单管理。）*
 
 ### 当前支持路线
 

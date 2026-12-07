@@ -16,6 +16,107 @@
     "defaultIncluded": true
   },
   {
+    "id": "us.f1.application.ds160",
+    "category": "application",
+    "title": "非移民签证在线申请表（DS-160）",
+    "kind": "official_form",
+    "requirementType": "usually_required",
+    "evidenceLayer": "us_dos_visa",
+    "why": "申请美国 F-1 学生签证须通过美国国务院领事电子申请中心（CEAC）在线填写并提交 Form DS-160。该表单为官方主要在线申请表，提交后系统将生成带条形码的确认页，用于预约面谈和签证审理。",
+    "steps": [
+      "访问 CEAC 官方系统（ceac.state.gov）并选择拟申请的使领馆地点开始填写 DS-160",
+      "开始填写时，请务必妥善记录页面右上角显示的 Application ID 并设置安全提示问题，以便在会话超时或分次填表时重新调出未完成的申请",
+      "完整填写真实、准确的个人身份、护照、赴美旅行计划、在美联系人及直系亲属等基础信息",
+      "填写就读项目信息，确保 SEVIS ID、院校名称及项目地址与 Form I-20 完全一致",
+      "按官方要求梳理当前及过往教育背景与工作/实习履历（建议准备好简历以备核对）",
+      "按官方规格在线上传符合标准的数码签证照片并通过系统质量检测",
+      "全面核对所有填报信息，完成电子签名并提交；提交后妥善保存带有清晰条形码的 DS-160 确认页"
+    ],
+    "preparationFields": [
+      {
+        "fieldKey": "passportIdentityInfo",
+        "label": "护照号码与身份基本信息",
+        "group": "护照与个人信息",
+        "sourceItemIds": [
+          "us.f1.identity.passport"
+        ],
+        "readinessSource": {
+          "itemIds": [
+            "us.f1.identity.passport"
+          ],
+          "mode": "any"
+        },
+        "statusSyncSuggestion": {
+          "sourceItemId": "us.f1.identity.passport",
+          "allowedTargetStatuses": [
+            "in_progress",
+            "prepared"
+          ]
+        },
+        "hint": "对照护照个人信息页如实填写姓名拼音、出生日期、国籍、护照号码、签发地及有效期"
+      },
+      {
+        "fieldKey": "travelItinerary",
+        "label": "预计赴美旅行与停留计划（如已有）",
+        "group": "旅行信息",
+        "hint": "如有已确定的行程可按实际填写；尚未购票时提供预计抵达日期、拟停留时长及在美预估住址即可"
+      },
+      {
+        "fieldKey": "previousUsVisits",
+        "label": "既往赴美记录（如适用）",
+        "group": "出入境与旅行历史",
+        "hint": "梳理过去 5 次访问美国的抵离日期及停留情况（如适用），可参考旧护照盖章或 I-94 历史记录"
+      },
+      {
+        "fieldKey": "internationalTravelHistory",
+        "label": "国际旅行记录（如适用）",
+        "group": "出入境与旅行历史",
+        "hint": "梳理过去 5 年内前往其他国家或地区的出入境记录及访问国家列表（如适用）"
+      },
+      {
+        "fieldKey": "workEducationHistory",
+        "label": "当前及过往教育背景与工作/实习履历",
+        "group": "学术与工作背景",
+        "hint": "提前梳理当前及过往就读院校的名称、地址、就读起止年月、专业，以及主要工作或实习履历（如有）；建议准备简历（CV/Résumé）作为查找凭据"
+      },
+      {
+        "fieldKey": "sevisId",
+        "label": "SEVIS 编号",
+        "group": "学生与就读项目信息",
+        "sourceItemIds": [
+          "us.f1.student.i20"
+        ],
+        "readinessSource": {
+          "itemIds": [
+            "us.f1.student.i20"
+          ],
+          "mode": "any"
+        },
+        "hint": "位于 Form I-20 右上方以 N 开头的 10 位字母数字编号，必须与 I-20 保持完全一致"
+      },
+      {
+        "fieldKey": "schoolAddressAndProgram",
+        "label": "就读院校名称与项目地址",
+        "group": "学生与就读项目信息",
+        "sourceItemIds": [
+          "us.f1.student.i20"
+        ],
+        "readinessSource": {
+          "itemIds": [
+            "us.f1.student.i20"
+          ],
+          "mode": "any"
+        },
+        "hint": "对照 Form I-20 上的 School Information 栏目，填写学校名称及拟就读校区/项目具体地址"
+      }
+    ],
+    "sourceIds": [
+      "us.dos.student-visa",
+      "us.dos.ds160-faq"
+    ],
+    "defaultIncluded": true
+  },
+  {
     "id": "us.f1.application.ds160Confirmation",
     "category": "application",
     "title": "非移民签证电子申请表（DS-160）确认页",
@@ -28,6 +129,13 @@
       "在线提交表格后，妥善打印并保存带有清晰条形码编号（Barcode Number）的确认页",
       "如当前预约系统要求录入 DS-160 确认号，请核对其与实际提交的确认页一致"
     ],
+    "formRelations": [
+      {
+        "formItemId": "us.f1.application.ds160",
+        "role": "generated_output",
+        "timing": "post_submission"
+      }
+    ],
     "sourceIds": [
       "us.dos.student-visa",
       "us.dos.ds160-faq"
@@ -37,14 +145,21 @@
   {
     "id": "us.f1.application.photo",
     "category": "application",
-    "title": "符合要求的签证照片",
+    "title": "签证照片（按官方标准准备）",
     "requirementType": "usually_required",
     "evidenceLayer": "us_dos_visa",
-    "why": "在填写 DS-160 在线申请表时需要上传符合官方标准格式的照片。如在线上传失败或使领馆要求，面谈时须携带符合规格的纸质印制照片。",
+    "why": "申请美国签证须提供符合官方严格规格的近照。在填写在线 DS-160 表格时须上传数码照片，部分使领馆亦可能在面谈时要求携带印制照片。",
     "steps": [
-      "确保护照照片拍摄于近 6 个月内，为白色或近白色背景的彩色签证照片，头部比例与光线符合美国国务院照片规格",
+      "准备 6 个月内拍摄的 2x2 英寸（51x51 毫米）白底彩色正面免冠照片",
       "避免佩戴眼镜（除因医疗原因提供医师说明外）、帽子或任何遮挡面部的物品",
       "在填写 DS-160 表格时按系统要求上传合格的数字照片，并可另备符合规格的印制照片以备面签时查验"
+    ],
+    "formRelations": [
+      {
+        "formItemId": "us.f1.application.ds160",
+        "role": "upload_attachment",
+        "timing": "during_fill"
+      }
     ],
     "sourceIds": [
       "us.dos.student-visa",
@@ -55,7 +170,7 @@
   {
     "id": "us.f1.student.i20",
     "category": "study",
-    "title": "SEVP 认证学校签发的 Form I-20",
+    "title": "Form I-20（资格证书）",
     "requirementType": "usually_required",
     "evidenceLayer": "us_dos_visa",
     "why": "Form I-20（Certificate of Eligibility for Nonimmigrant Student Status）是由获 SEVP 认证的美国院校签发的官方凭据，证明申请人已获符合 F-1 类别的学术或语言学习项目录取并已注册 SEVIS。",
@@ -65,6 +180,13 @@
       "检查指定校方代表（DSO）已在表格相应位置签名并注明日期",
       "学生本人须在学生签名栏清晰签署姓名与日期（如未成年由监护人代签）",
       "按当前官方要求打印并完成相应签署的 Form I-20，并按使领馆要求准备携带"
+    ],
+    "formRelations": [
+      {
+        "formItemId": "us.f1.application.ds160",
+        "role": "reference",
+        "timing": "during_fill"
+      }
     ],
     "sourceIds": [
       "us.dos.student-visa",
@@ -129,14 +251,14 @@
   {
     "id": "us.f1.support.academicPreparation",
     "category": "study",
-    "title": "学术背景与学业准备材料",
+    "title": "学术背景与学业准备材料（面谈备查）",
     "requirementType": "may_be_requested",
     "evidenceLayer": "us_dos_visa",
-    "why": "领事官员可能会要求提供过往的学业经历证明材料，以评估申请人的学术准备情况与求学背景。",
+    "why": "在面谈过程中，领事官员可能会按个案情况要求出示过往学业经历的证明材料，以核实申请人的学术准备情况与学习背景。",
     "steps": [
-      "准备过往就读院校出具的官方成绩单（Transcripts）",
-      "准备毕业证书、学位证书或相应的学历证明文件（Diplomas / Degrees）",
-      "如赴美就读的院校或项目有要求，准备相应的标准化考试成绩单（如 TOEFL、IELTS、GRE、GMAT 等官方或打印成绩）"
+      "准备过往就读院校出具的官方成绩单（Transcripts）以备查验",
+      "准备毕业证书、学位证书或相应的在读/学历证明文件（Diplomas / Degrees）以备查验",
+      "如赴美就读的院校或项目有要求，准备相应的标准化考试成绩单（如 TOEFL、IELTS、GRE、GMAT 等官方成绩单或打印件）以备查验"
     ],
     "sourceIds": [
       "us.dos.student-visa"
@@ -146,14 +268,15 @@
   {
     "id": "us.f1.support.intentToDepart",
     "category": "support",
-    "title": "完成学业后离美意向支持材料",
+    "title": "完成学业后离美意向与面谈准备（如需）",
     "requirementType": "may_be_requested",
     "evidenceLayer": "us_dos_visa",
-    "why": "根据美国非移民签证相关法规，申请 F-1 学生签证时领事官员可能会要求申请人说明或提供材料，以支持其在完成学业后离开美国的意向。",
+    "why": "领事官员可能根据个案情况要求申请人进一步说明或提供支持完成学业后离美意向的信息。准备时应以真实学习计划、未来安排和个人实际情况为基础，并与申请表及面谈陈述保持一致；具体要求以申请地使领馆和面谈要求为准。",
     "steps": [
-      "能够清晰、真实地说明完成在美学业后的个人规划与未来安排",
-      "如选择借助具体个人情况进行说明，可按自身实际情形梳理能够支持该说明的相关背景或信息",
-      "确保对学业结束后的规划说明与 DS-160 申请表及其他材料保持真实一致"
+      "梳理真实学习目的与完成学业后的规划安排，能够清晰、真实地进行说明",
+      "如需要，可结合本人真实的工作、家庭、住所或其他生活联系整理相关背景信息（如适用）",
+      "确保对学业结束后的规划说明与 DS-160 申请表填报内容、Form I-20 及面谈陈述保持真实一致",
+      "核对所属使领馆指引；是否需要额外支持材料，以面谈官员实际要求为准"
     ],
     "sourceIds": [
       "us.dos.student-visa"

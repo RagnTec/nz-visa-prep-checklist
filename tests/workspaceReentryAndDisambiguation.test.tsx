@@ -8,11 +8,30 @@ import { clearSavedActiveApplicationId, setSavedActiveApplicationId } from '../s
 import { clearSavedSurveyPage, setSavedSurveyPage } from '../src/storage/uiSurveyPage';
 
 const storage = vi.hoisted(() => ({
+  StaleWriteGenerationError: class StaleWriteGenerationError extends Error {
+    expectedGeneration: number;
+    actualGeneration: number;
+    constructor(expectedGeneration: number, actualGeneration: number) {
+      super(`Stale write rejected: expected generation ${expectedGeneration}, actual ${actualGeneration}`);
+      this.name = 'StaleWriteGenerationError';
+      this.expectedGeneration = expectedGeneration;
+      this.actualGeneration = actualGeneration;
+    }
+  },
+  getWorkspaceRestoreGeneration: vi.fn().mockResolvedValue(0),
   deleteProject: vi.fn(),
   loadProject: vi.fn(),
+  loadProjectWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadProject(id),
+    restoreGeneration: 0
+  })),
   loadProjectById: vi.fn(),
   saveProject: vi.fn(),
   loadWorkspace: vi.fn(),
+  loadWorkspaceWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadWorkspace(id),
+    restoreGeneration: 0
+  })),
   saveWorkspace: vi.fn(),
   deleteWorkspace: vi.fn(),
   createProjectAndWorkspace: vi.fn(),
@@ -358,6 +377,69 @@ describe('Slice U1.2 — Workspace Re-entry and Application Disambiguation', () 
 
     // Verify it stayed in Hub and did NOT redirect to Survey
     expect(screen.queryByTestId('survey-container')).not.toBeInTheDocument();
+  });
+
+  it('Hub refresh with savedView="hub" and clicking "返回此申请" restores application runtime context without falling to route selection', async () => {
+    setSavedActiveApplicationId('app-alice-student-1');
+    window.localStorage.setItem('nzVisaPrepChecklist.ui.workspaceView', 'hub');
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '申请中心' })).toBeInTheDocument();
+    });
+
+    // Verify Application Center shows the active application and action button
+    expect(screen.getByText('当前申请')).toBeInTheDocument();
+    const returnBtn = screen.getByRole('button', { name: '返回此申请' });
+    expect(returnBtn).toBeInTheDocument();
+
+    // Click "返回此申请"
+    fireEvent.click(returnBtn);
+
+    // Verify Application Center closes and the application is restored with runtime context
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: '申请中心' })).not.toBeInTheDocument();
+      expect(screen.getByRole('banner', { name: '当前申请上下文' })).toBeInTheDocument();
+      expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+      expect(screen.getByText('新西兰 · 学生签证')).toBeInTheDocument();
+    });
+
+    // Ensure route-selection / home page does NOT appear
+    expect(screen.queryByRole('heading', { name: '选择申请路线' })).not.toBeInTheDocument();
+    expect(screen.queryByText('选择申请路线')).not.toBeInTheDocument();
+  });
+
+  it('Navigating into Application Center from an already hydrated application and clicking "返回此申请" returns normally without error', async () => {
+    setSavedActiveApplicationId('app-alice-student-1');
+    window.localStorage.setItem('nzVisaPrepChecklist.ui.workspaceView', 'application');
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('banner', { name: '当前申请上下文' })).toBeInTheDocument();
+      expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+    });
+
+    // Open Application Center via context bar button
+    const hubBtn = screen.getByRole('button', { name: '返回申请中心' });
+    fireEvent.click(hubBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '申请中心' })).toBeInTheDocument();
+    });
+
+    // Click return button
+    const returnBtn = screen.getByRole('button', { name: '返回此申请' });
+    fireEvent.click(returnBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: '申请中心' })).not.toBeInTheDocument();
+      expect(screen.getByRole('banner', { name: '当前申请上下文' })).toBeInTheDocument();
+      expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('heading', { name: '选择申请路线' })).not.toBeInTheDocument();
   });
 
   it('Survey refresh with savedView="application" restores active application', async () => {

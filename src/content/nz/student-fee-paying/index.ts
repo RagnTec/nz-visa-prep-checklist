@@ -1,3 +1,5 @@
+import { NZ_STUDENT_FEE_PAYING_ROUTE_ID } from './constants';
+export { NZ_STUDENT_FEE_PAYING_ROUTE_ID } from './constants';
 import type { RoutePack } from '../../../domain/route';
 import type { ChecklistItem, ChecklistRule, OfficialSource } from '../../../domain/types';
 import questionsJson from './questions.zh-CN.json';
@@ -9,8 +11,16 @@ import {
   immediateQuestionEffectFields,
   removeHiddenFamilyRouteAnswers
 } from './questionEffects';
-
-export const NZ_STUDENT_FEE_PAYING_ROUTE_ID = 'nz-student-fee-paying';
+import {
+  NZ_STUDENT_STUDY_CONTINUITY_TASK_KEY,
+  NZ_STUDENT_STUDY_CONTINUITY_TEMPLATE_KEY,
+  NZ_STUDY_RELATION_LABELS,
+  NZ_APPLICANT_TYPE_LABELS,
+  NZ_EDUCATION_RECORD_LABELS,
+  projectNzStudentAnswersForGeneration,
+  nzStudentStudyContinuityTask,
+  nzStudentStudyContinuityTemplate
+} from './generationTasks';
 
 export function cleanNzStaleAnswers(
   answers: Record<string, unknown>
@@ -35,11 +45,27 @@ export const nzStudentFeePayingRoutePack: RoutePack = {
   evaluateEffects: evaluateQuestionEffects,
   immediateEffectFields: immediateQuestionEffectFields,
   cleanStaleAnswers: cleanNzStaleAnswers,
-  defaultExportFileName: 'nz-student-visa-checklist.json'
+  defaultExportFileName: 'nz-student-visa-checklist.json',
+  generationTasks: [nzStudentStudyContinuityTask],
+  promptTemplates: [nzStudentStudyContinuityTemplate],
+  maturity: {
+    guideStatus: 'draft',
+    preparationStatus: 'available'
+  }
 };
 
 export {
   evaluateQuestionEffects,
   immediateQuestionEffectFields,
-  removeHiddenFamilyRouteAnswers
+  removeHiddenFamilyRouteAnswers,
+  NZ_STUDENT_STUDY_CONTINUITY_TASK_KEY,
+  NZ_STUDENT_STUDY_CONTINUITY_TEMPLATE_KEY,
+  NZ_STUDY_RELATION_LABELS,
+  NZ_APPLICANT_TYPE_LABELS,
+  NZ_EDUCATION_RECORD_LABELS,
+  projectNzStudentAnswersForGeneration,
+  nzStudentStudyContinuityTask,
+  nzStudentStudyContinuityTemplate
 };
+
+export { nzStudentFeePayingGuide } from './guide';

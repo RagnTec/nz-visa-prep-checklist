@@ -1,5 +1,10 @@
 import type { ChecklistItem, ChecklistRule, OfficialSource } from './types';
 import type { PersonFactBinding } from './personFactBindings';
+import type { GenerationTaskDefinition, PromptTemplateDefinition } from './generationTypes';
+import type { RouteMaturity } from './routeMaturity';
+import type { SourceReviewPolicy } from './sourceReview';
+import type { EvidenceModuleId } from './evidenceModules';
+export type { RouteMaturity } from './routeMaturity';
 
 export interface QuestionEffects {
   answersForChecklist: Record<string, unknown>;
@@ -37,4 +42,10 @@ export interface RoutePack {
   readonly cleanStaleAnswers?: (answers: Record<string, unknown>) => Record<string, unknown>;
   readonly defaultExportFileName: string;
   readonly personFactBindings?: readonly PersonFactBinding[];
+  readonly generationTasks?: readonly GenerationTaskDefinition[];
+  readonly promptTemplates?: readonly PromptTemplateDefinition[];
+  readonly maturity?: RouteMaturity;
+  readonly sourceReviewPolicy?: SourceReviewPolicy;
+  readonly evidenceModuleIds?: readonly EvidenceModuleId[];
+  readonly contentTranslations?: Readonly<Record<string, string>>;
 }

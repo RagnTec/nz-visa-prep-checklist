@@ -178,6 +178,7 @@ export async function loadPersonFactProfileForWorkspacePerson(
 export interface SavePersonFactProfileOptions {
   readonly updatedAt?: string;
   readonly persister?: (saved: SavedPersonFactProfile) => Promise<void>;
+  readonly expectedRestoreGeneration?: number;
 }
 
 export type SavePersonFactProfileRuntimeResult =
@@ -216,7 +217,14 @@ export async function savePersonFactProfileForWorkspacePerson(
     };
   }
 
-  const persister = options.persister ?? defaultSavePersonFactProfile;
+  const persister =
+    options.persister ??
+    (options.expectedRestoreGeneration !== undefined
+      ? (saved: SavedPersonFactProfile) =>
+          defaultSavePersonFactProfile(saved, {
+            expectedRestoreGeneration: options.expectedRestoreGeneration
+          })
+      : defaultSavePersonFactProfile);
   try {
     await persister(savedProfile);
   } catch (err) {

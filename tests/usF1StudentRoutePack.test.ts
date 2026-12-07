@@ -94,12 +94,13 @@ describe('US F-1 Student Visa RoutePack Contract (US-01)', () => {
     }
   });
 
-  it('verifies that checklist items contain exactly 11 items with us.f1 prefix and valid evidence layers', () => {
+  it('verifies that checklist items contain exactly 12 items with us.f1 prefix and valid evidence layers', () => {
     const items = usF1StudentRoutePack.items as ChecklistItem[];
-    expect(items).toHaveLength(11);
+    expect(items).toHaveLength(12);
 
     const expectedItemIds = [
       'us.f1.identity.passport',
+      'us.f1.application.ds160',
       'us.f1.application.ds160Confirmation',
       'us.f1.application.photo',
       'us.f1.student.i20',
@@ -146,7 +147,7 @@ describe('US F-1 Student Visa RoutePack Contract (US-01)', () => {
     expect(sevisItem?.title).toBe('SEVIS I-901 缴费与记录核对');
 
     const intentItem = items.find((i) => i.id === 'us.f1.support.intentToDepart');
-    expect(intentItem?.title).toBe('完成学业后离美意向支持材料');
+    expect(intentItem?.title).toBe('完成学业后离美意向与面谈准备（如需）');
   });
 
   it('verifies that all checklist item sourceIds resolve to valid sources in sources.json', () => {
@@ -176,14 +177,14 @@ describe('US F-1 Student Visa RoutePack Contract (US-01)', () => {
     }
   });
 
-  it('generates all 11 default checklist items for minimal answers', () => {
+  it('generates all 12 default checklist items for minimal answers', () => {
     const effects = evaluateQuestionEffects({});
     const generated = generateChecklist(
       effects.answersForChecklist,
       usF1StudentRoutePack.items as ChecklistItem[],
       usF1StudentRoutePack.rules as ChecklistRule[]
     );
-    expect(generated).toHaveLength(11);
+    expect(generated).toHaveLength(12);
   });
 
   it('evaluates question effects producing non-blocking warnings without validation errors', () => {
@@ -250,5 +251,95 @@ describe('US F-1 Student Visa RoutePack Contract (US-01)', () => {
     const cleaned = cleanUsF1StaleAnswers(input);
     expect(cleaned).toEqual(input);
     expect(cleaned).not.toBe(input);
+  });
+
+  it('correctly models DS-160 as official_form with preparationFields and associated formRelations', () => {
+    const items = usF1StudentRoutePack.items as ChecklistItem[];
+    const ds160 = items.find((i) => i.id === 'us.f1.application.ds160');
+    const confirmation = items.find((i) => i.id === 'us.f1.application.ds160Confirmation');
+    const photo = items.find((i) => i.id === 'us.f1.application.photo');
+    const i20 = items.find((i) => i.id === 'us.f1.student.i20');
+    const sevis = items.find((i) => i.id === 'us.f1.student.sevisI901');
+
+    expect(ds160).toBeDefined();
+    expect(ds160?.kind).toBe('official_form');
+    expect(ds160?.steps.some((s) => s.includes('Application ID'))).toBe(true);
+
+    const fieldKeys = ds160?.preparationFields?.map((f) => f.fieldKey);
+    expect(fieldKeys).toEqual([
+      'passportIdentityInfo',
+      'travelItinerary',
+      'previousUsVisits',
+      'internationalTravelHistory',
+      'workEducationHistory',
+      'sevisId',
+      'schoolAddressAndProgram'
+    ]);
+
+    const sevisField = ds160?.preparationFields?.find((f) => f.fieldKey === 'sevisId');
+    expect(sevisField?.sourceItemIds).toEqual(['us.f1.student.i20']);
+    expect(sevisField?.readinessSource).toEqual({
+      itemIds: ['us.f1.student.i20'],
+      mode: 'any'
+    });
+
+    const passportField = ds160?.preparationFields?.find((f) => f.fieldKey === 'passportIdentityInfo');
+    expect(passportField?.readinessSource).toEqual({
+      itemIds: ['us.f1.identity.passport'],
+      mode: 'any'
+    });
+    expect(passportField?.statusSyncSuggestion).toEqual({
+      sourceItemId: 'us.f1.identity.passport',
+      allowedTargetStatuses: ['in_progress', 'prepared']
+    });
+
+    const schoolField = ds160?.preparationFields?.find((f) => f.fieldKey === 'schoolAddressAndProgram');
+    expect(schoolField?.readinessSource).toEqual({
+      itemIds: ['us.f1.student.i20'],
+      mode: 'any'
+    });
+
+    // Content contract: verify all statusSyncSuggestion in US F-1 items reference valid items and statuses
+    for (const checklistItem of items) {
+      for (const field of checklistItem.preparationFields ?? []) {
+        if (field.statusSyncSuggestion) {
+          const targetItem = items.find((i) => i.id === field.statusSyncSuggestion!.sourceItemId);
+          expect(targetItem).toBeDefined();
+          for (const targetStatus of field.statusSyncSuggestion.allowedTargetStatuses ?? []) {
+            expect(['in_progress', 'prepared']).toContain(targetStatus);
+          }
+        }
+      }
+    }
+
+    // Travel itinerary and other personal history fields remain manual
+    const travelField = ds160?.preparationFields?.find((f) => f.fieldKey === 'travelItinerary');
+    expect(travelField?.readinessSource).toBeUndefined();
+
+    // Check relations
+    expect(confirmation?.formRelations).toEqual([
+      {
+        formItemId: 'us.f1.application.ds160',
+        role: 'generated_output',
+        timing: 'post_submission'
+      }
+    ]);
+    expect(photo?.formRelations).toEqual([
+      {
+        formItemId: 'us.f1.application.ds160',
+        role: 'upload_attachment',
+        timing: 'during_fill'
+      }
+    ]);
+    expect(i20?.formRelations).toEqual([
+      {
+        formItemId: 'us.f1.application.ds160',
+        role: 'reference',
+        timing: 'during_fill'
+      }
+    ]);
+
+    // SEVIS I-901 fee receipt must remain independent, not generated_output of DS-160
+    expect(sevis?.formRelations).toBeUndefined();
   });
 });

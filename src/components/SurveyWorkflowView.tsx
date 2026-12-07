@@ -5,6 +5,9 @@ import { Survey } from 'survey-react-ui';
 import type { RoutePack } from '../domain/route';
 import { normalizeSurveyAnswers } from '../domain/answers';
 import { getSavedSurveyPage, setSavedSurveyPage } from '../storage/uiSurveyPage';
+import { useI18n } from '../i18n/LocaleContext';
+import type { AvailableLocale } from '../i18n/types';
+import { hasUntranslatedRouteContent } from '../i18n/routeContent';
 
 export interface SurveyProgress {
   readonly currentStep: number;
@@ -43,17 +46,21 @@ function flattenSurveyAnswers(
   return flattened;
 }
 
-function calculateSurveyStepProgress(model: Model | null): SurveyProgress | null {
+function calculateSurveyStepProgress(
+  model: Model | null,
+  locale: AvailableLocale = 'zh-CN'
+): SurveyProgress | null {
   if (!model) return null;
   const visiblePages = model.visiblePages;
   if (!visiblePages || visiblePages.length === 0) return null;
   const currentPage = model.currentPage;
   const currentIndex = currentPage ? visiblePages.indexOf(currentPage) : model.currentPageNo;
   const currentStep = currentIndex >= 0 ? currentIndex + 1 : 1;
+  const prefix = locale === 'en' ? 'Questionnaire' : '情况问卷';
   return {
     currentStep,
     totalSteps: visiblePages.length,
-    summary: `情况问卷 · ${currentStep} / ${visiblePages.length}`
+    summary: `${prefix} · ${currentStep} / ${visiblePages.length}`
   };
 }
 
@@ -67,6 +74,11 @@ export default function SurveyWorkflowView({
   onSurveyComplete,
   onProgressChange
 }: SurveyWorkflowViewProps) {
+  const { locale, t } = useI18n();
+  const localeRef = useRef<AvailableLocale>(locale);
+  localeRef.current = locale;
+  const isInitializingRef = useRef(false);
+
   const answersRef = useRef<Record<string, unknown> | null>(answers);
   answersRef.current = answers;
 
@@ -83,6 +95,7 @@ export default function SurveyWorkflowView({
   activeProjectIdRef.current = activeProjectId;
 
   const survey = useMemo(() => {
+    isInitializingRef.current = true;
     const model = new Model(activeRoutePack.questions);
     model.showProgressBar = 'off';
     const immediateFields = activeRoutePack.immediateEffectFields ?? [];
@@ -99,8 +112,10 @@ export default function SurveyWorkflowView({
         if (currentPage && currentProjectId) {
           setSavedSurveyPage(currentPage.name, currentProjectId);
         }
-        const stepProgress = calculateSurveyStepProgress(sender);
-        onProgressChangeRef.current(stepProgress);
+        if (!isInitializingRef.current) {
+          const stepProgress = calculateSurveyStepProgress(sender, localeRef.current);
+          onProgressChangeRef.current(stepProgress);
+        }
       });
     }
 
@@ -171,7 +186,7 @@ export default function SurveyWorkflowView({
         question.errors = message || warning ? [immediateError] : [];
       });
 
-      const stepProgress = calculateSurveyStepProgress(sender);
+      const stepProgress = calculateSurveyStepProgress(sender, localeRef.current);
       onProgressChangeRef.current(stepProgress);
     });
 
@@ -182,13 +197,14 @@ export default function SurveyWorkflowView({
       onSurveyCompleteRef.current(completedAnswers);
     });
 
+    isInitializingRef.current = false;
     return model;
   }, [activeRoutePack, activeProjectId, surveyCompleted, materialProfileIncomplete]);
 
   useEffect(() => {
     if (!survey) return;
 
-    const initialProgress = calculateSurveyStepProgress(survey);
+    const initialProgress = calculateSurveyStepProgress(survey, localeRef.current);
     onProgressChangeRef.current(initialProgress);
 
     return () => {
@@ -197,15 +213,37 @@ export default function SurveyWorkflowView({
   }, [survey]);
 
   useEffect(() => {
+    if (!survey) return;
+    survey.locale = locale === 'en' ? 'en' : 'zh-cn';
+    survey.pagePrevText = t('surveyPrevBtn');
+    survey.pageNextText = t('surveyNextBtn');
+    survey.completeText = t('surveyCompleteBtn');
+    survey.previewText = t('surveyPreviewBtn');
+    survey.editText = t('surveyEditBtn');
+    onProgressChangeRef.current(calculateSurveyStepProgress(survey, locale));
+  }, [survey, locale, t]);
+
+  useEffect(() => {
     if (materialProfileIncomplete && surveyCompleted && survey) {
       const pageIndex = survey.pages.findIndex((page) => page.name === 'material-background');
       if (pageIndex >= 0 && survey.currentPageNo !== pageIndex) {
         survey.currentPageNo = pageIndex;
-        const updatedProgress = calculateSurveyStepProgress(survey);
+        const updatedProgress = calculateSurveyStepProgress(survey, localeRef.current);
         onProgressChangeRef.current(updatedProgress);
       }
     }
   }, [materialProfileIncomplete, surveyCompleted, survey]);
 
-  return <Survey model={survey} />;
+  const showFallbackNotice = hasUntranslatedRouteContent(activeRoutePack, locale);
+
+  return (
+    <>
+      {showFallbackNotice ? (
+        <p className="locale-fallback-notice" role="note">
+          {t('surveyUntranslatedNotice')}
+        </p>
+      ) : null}
+      <Survey model={survey} />
+    </>
+  );
 }

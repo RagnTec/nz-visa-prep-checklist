@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { ApplicationHubReadModel } from '../domain/applicationHub';
+import { useI18n } from '../i18n/LocaleContext';
+import { DataManagementPanel } from './DataManagementPanel';
 
 export interface ApplicationHubViewProps {
   readonly model: ApplicationHubReadModel;
@@ -14,6 +16,8 @@ export interface ApplicationHubViewProps {
   readonly deletingApplicationId?: string | null;
   readonly isCreatingPerson?: boolean;
   readonly errorMessage?: string | null;
+  readonly beforeDataOperation?: () => Promise<void>;
+  readonly onRestoreComplete?: () => Promise<void> | void;
 }
 
 export function ApplicationHubView({
@@ -28,13 +32,24 @@ export function ApplicationHubView({
   openingApplicationId,
   deletingApplicationId,
   isCreatingPerson = false,
-  errorMessage
+  errorMessage,
+  beforeDataOperation,
+  onRestoreComplete
 }: ApplicationHubViewProps) {
-  const { people, issues, hasActiveApplication } = model;
+  const { locale, t } = useI18n();
+  const { people, issues, hasActiveApplication, relationships } = model;
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const [isAddingPerson, setIsAddingPerson] = useState(false);
   const [newPersonName, setNewPersonName] = useState('');
   const [addPersonError, setAddPersonError] = useState<string | null>(null);
+
+  const formatRelationshipKind = (kind: 'spouse_or_partner' | 'parent_child' | 'guardian_dependent') => {
+    switch (kind) {
+      case 'spouse_or_partner': return t('relSpouseOrPartner');
+      case 'parent_child': return t('relParentChild');
+      case 'guardian_dependent': return t('relGuardianDependent');
+    }
+  };
 
   return (
     <section className="hub-card">
@@ -45,15 +60,15 @@ export function ApplicationHubView({
               type="button"
               className="secondary hub-home-btn"
               onClick={onNavigateHome}
-              aria-label="返回首页"
+              aria-label={t('hubHomeAria')}
             >
-              ‹ 首页
+              {t('hubHomeBtn')}
             </button>
           ) : null}
           <div>
-            <h2 style={{ margin: 0 }}>申请中心</h2>
+            <h2 style={{ margin: 0 }}>{t('hubTitle')}</h2>
             <p style={{ margin: 0, color: '#4b6269', fontSize: '0.95rem' }}>
-              工作区申请概览（仅保存在当前浏览器）
+              {t('hubSubtitle')}
             </p>
           </div>
         </div>
@@ -68,16 +83,16 @@ export function ApplicationHubView({
                 setNewPersonName('');
               }}
             >
-              + 新增申请人
+              {t('hubAddPerson')}
             </button>
           ) : null}
           {hasActiveApplication && onReturnToActiveApplication ? (
             <button type="button" className="secondary" onClick={onReturnToActiveApplication}>
-              返回当前申请
+              {t('hubReturnActive')}
             </button>
           ) : hasActiveApplication && onBack ? (
             <button type="button" className="secondary" onClick={onBack}>
-              返回当前申请
+              {t('hubReturnActive')}
             </button>
           ) : null}
         </div>
@@ -85,14 +100,14 @@ export function ApplicationHubView({
 
       {isAddingPerson ? (
         <div className="hub-add-person-card">
-          <h4 style={{ margin: '0 0 .5rem 0', color: '#1f2933' }}>新增申请人</h4>
+          <h4 style={{ margin: '0 0 .5rem 0', color: '#1f2933' }}>{t('hubAddPersonTitle')}</h4>
           <p style={{ color: '#52666d', fontSize: '.9rem', margin: '0 0 .75rem 0' }}>
-            输入新申请人的姓名或称呼（仅保存在当前浏览器）：
+            {t('hubAddPersonPrompt')}
           </p>
           <input
             type="text"
             className="new-person-input"
-            placeholder="例如：张三、Alice"
+            placeholder={t('hubPersonPlaceholder')}
             value={newPersonName}
             onChange={(e) => {
               setNewPersonName(e.target.value);
@@ -113,7 +128,7 @@ export function ApplicationHubView({
               onClick={async () => {
                 const trimmed = newPersonName.trim();
                 if (!trimmed) {
-                  setAddPersonError('请输入申请人的姓名或称呼。');
+                  setAddPersonError(t('hubPersonNameRequired'));
                   return;
                 }
                 if (onCreatePerson) {
@@ -123,7 +138,7 @@ export function ApplicationHubView({
                 }
               }}
             >
-              {isCreatingPerson ? '正在创建…' : '创建并选择路线'}
+              {isCreatingPerson ? t('hubCreatingPerson') : t('hubCreateAndSelectRoute')}
             </button>
             <button
               type="button"
@@ -135,7 +150,7 @@ export function ApplicationHubView({
                 setAddPersonError(null);
               }}
             >
-              取消
+              {t('hubCancel')}
             </button>
           </div>
         </div>
@@ -149,7 +164,7 @@ export function ApplicationHubView({
 
       {issues.length > 0 ? (
         <div role="alert" className="warning" style={{ marginBottom: '1.25rem' }}>
-          <p>部分本地申请记录存在一致性问题，已暂时隐藏以避免误操作。</p>
+          <p>{t('hubIssuesWarning')}</p>
         </div>
       ) : null}
 
@@ -164,13 +179,13 @@ export function ApplicationHubView({
                   className="secondary small-btn"
                   onClick={() => onCreateApplicationForPerson(person.personId)}
                 >
-                  新增申请
+                  {t('hubAddApplication')}
                 </button>
               ) : null}
             </div>
 
             {person.applications.length === 0 ? (
-              <p className="hub-empty-state">暂无申请</p>
+              <p className="hub-empty-state">{t('hubNoApplications')}</p>
             ) : (
               <div className="hub-application-list">
                 {person.applications.map((app) => (
@@ -185,23 +200,55 @@ export function ApplicationHubView({
                           <span className="hub-application-official">{app.officialName}</span>
                         ) : null}
                         {app.isActive ? (
-                          <span className="hub-active-chip">当前申请</span>
+                          <span className="hub-active-chip">{t('hubActiveChip')}</span>
+                        ) : null}
+                        {app.stage ? (
+                          <span className="hub-stage-chip">{t(`stage_${app.stage}`)}</span>
+                        ) : null}
+                        {(app.needsReviewCount ?? 0) > 0 ? (
+                          <span className="hub-review-chip">
+                            {locale === 'en'
+                              ? `${app.needsReviewCount} need review`
+                              : `${app.needsReviewCount} 项待复核`}
+                          </span>
                         ) : null}
                         {!app.isRouteAvailable ? (
-                          <span className="hub-unavailable-badge">该申请路线当前版本暂不可用</span>
+                          <span className="hub-unavailable-badge">{t('hubUnavailableRoute')}</span>
                         ) : null}
                       </div>
 
-                      {(app.progressSummary || app.formattedUpdatedAt) ? (
+                      {(app.progressSummary || app.formattedUpdatedAt || (app.formTotalCount ?? 0) > 0 || (app.sourceReviewPendingCount ?? 0) > 0) ? (
                         <div className="hub-application-meta">
                           {app.progressSummary ? (
                             <span className="hub-application-progress">{app.progressSummary}</span>
                           ) : null}
-                          {app.progressSummary && app.formattedUpdatedAt ? (
-                            <span className="hub-application-meta-sep" aria-hidden="true">·</span>
+                          {(app.formTotalCount ?? 0) > 0 ? (
+                            <>
+                              {app.progressSummary ? <span className="hub-application-meta-sep" aria-hidden="true">·</span> : null}
+                              <span className="hub-application-forms">
+                                {locale === 'en'
+                                  ? `Forms ${app.formCompletedCount ?? 0}/${app.formTotalCount}`
+                                  : `官方表格 ${app.formCompletedCount ?? 0}/${app.formTotalCount}`}
+                              </span>
+                            </>
+                          ) : null}
+                          {(app.sourceReviewPendingCount ?? 0) > 0 ? (
+                            <>
+                              <span className="hub-application-meta-sep" aria-hidden="true">·</span>
+                              <span className="hub-application-sources">
+                                {locale === 'en'
+                                  ? `${app.sourceReviewPendingCount} sources need review`
+                                  : `${app.sourceReviewPendingCount} 项来源待复核`}
+                              </span>
+                            </>
                           ) : null}
                           {app.formattedUpdatedAt ? (
-                            <span className="hub-application-updated">{app.formattedUpdatedAt}</span>
+                            <>
+                              {(app.progressSummary || (app.formTotalCount ?? 0) > 0 || (app.sourceReviewPendingCount ?? 0) > 0) ? (
+                                <span className="hub-application-meta-sep" aria-hidden="true">·</span>
+                              ) : null}
+                              <span className="hub-application-updated">{app.formattedUpdatedAt}</span>
+                            </>
                           ) : null}
                         </div>
                       ) : null}
@@ -213,7 +260,7 @@ export function ApplicationHubView({
                           type="button"
                           onClick={onReturnToActiveApplication}
                         >
-                          返回此申请
+                          {t('hubReturnToThisApp')}
                         </button>
                       ) : null}
 
@@ -224,7 +271,7 @@ export function ApplicationHubView({
                           disabled={Boolean(openingApplicationId || deletingApplicationId || confirmingDeleteId === app.applicationId)}
                           onClick={() => onOpenApplication(app.applicationId)}
                         >
-                          {openingApplicationId === app.applicationId ? '正在打开…' : '打开申请'}
+                          {openingApplicationId === app.applicationId ? t('hubOpeningApp') : t('hubOpenApp')}
                         </button>
                       ) : null}
 
@@ -235,7 +282,7 @@ export function ApplicationHubView({
                           disabled={Boolean(openingApplicationId || deletingApplicationId || confirmingDeleteId === app.applicationId)}
                           onClick={() => setConfirmingDeleteId(app.applicationId)}
                         >
-                          {deletingApplicationId === app.applicationId ? '正在删除…' : '删除申请'}
+                          {deletingApplicationId === app.applicationId ? t('hubDeletingApp') : t('hubDeleteApp')}
                         </button>
                       ) : null}
                     </div>
@@ -243,9 +290,7 @@ export function ApplicationHubView({
                     {confirmingDeleteId === app.applicationId && onDeleteApplication ? (
                       <div className="hub-delete-confirm">
                         <p>
-                          {app.isActive
-                            ? '确认删除当前申请？删除后将返回申请中心，其他申请和申请人资料不会被删除。'
-                            : '确认删除此申请？此操作会删除该申请在当前浏览器中的保存数据。'}
+                          {app.isActive ? t('hubConfirmDeleteActive') : t('hubConfirmDeleteInactive')}
                         </p>
                         <div style={{ display: 'flex', gap: '.5rem' }}>
                           <button
@@ -257,7 +302,7 @@ export function ApplicationHubView({
                               setConfirmingDeleteId(null);
                             }}
                           >
-                            {deletingApplicationId === app.applicationId ? '正在删除…' : '确认删除'}
+                            {deletingApplicationId === app.applicationId ? t('hubDeletingApp') : t('hubConfirmDeleteBtn')}
                           </button>
                           <button
                             type="button"
@@ -265,7 +310,7 @@ export function ApplicationHubView({
                             disabled={deletingApplicationId === app.applicationId}
                             onClick={() => setConfirmingDeleteId(null)}
                           >
-                            取消
+                            {t('hubCancel')}
                           </button>
                         </div>
                       </div>
@@ -277,6 +322,27 @@ export function ApplicationHubView({
           </div>
         ))}
       </div>
+
+      {relationships && relationships.length > 0 ? (
+        <section className="hub-relationships-section" aria-label={t('hubRelationshipsTitle')}>
+          <h3>{t('hubRelationshipsTitle')}</h3>
+          <p className="hub-relationships-notice">{t('hubRelationshipsNotice')}</p>
+          <ul className="hub-relationships-list">
+            {relationships.map((rel) => (
+              <li key={rel.relationshipId}>
+                <strong>{formatRelationshipKind(rel.kind)}</strong>: {rel.personAName} ↔ {rel.personBName}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {onRestoreComplete ? (
+        <DataManagementPanel
+          beforeDataOperation={beforeDataOperation}
+          onRestoreComplete={onRestoreComplete}
+        />
+      ) : null}
     </section>
   );
 }

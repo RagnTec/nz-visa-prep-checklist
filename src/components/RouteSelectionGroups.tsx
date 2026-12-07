@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import type { RouteJurisdictionGroup } from '../content/registry';
+import { useI18n } from '../i18n/LocaleContext';
+import { formatRouteDisplayName } from '../i18n';
 
 export interface RouteSelectionGroupsProps {
   readonly groups: readonly RouteJurisdictionGroup[];
@@ -12,6 +14,7 @@ export function RouteSelectionGroups({
   onSelectRoute,
   disabled = false
 }: RouteSelectionGroupsProps) {
+  const { locale, t } = useI18n();
   const [expandedJurisdiction, setExpandedJurisdiction] = useState<string | null>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
@@ -40,7 +43,7 @@ export function RouteSelectionGroups({
 
   return (
     <div className="route-selection-groups">
-      <div className="route-jurisdiction-grid" role="group" aria-label="按国家或地区选择">
+      <div className="route-jurisdiction-grid" role="group" aria-label={t('routeGroupJurisdictionAria')}>
         {groups.map((group) => {
           const isJurisdictionExpanded = expandedJurisdiction === group.jurisdiction;
           const jurisdictionTriggerId = `jurisdiction-trigger-${group.jurisdiction}`;
@@ -83,7 +86,11 @@ export function RouteSelectionGroups({
           <div
             className="route-category-grid"
             role="group"
-            aria-label={`${activeGroup.jurisdictionLabel} 路线分类`}
+            aria-label={
+              locale === 'en'
+                ? `${activeGroup.jurisdictionLabel} route categories`
+                : `${activeGroup.jurisdictionLabel} 路线分类`
+            }
           >
             {activeGroup.categories.map((catGroup) => {
               const isCategoryExpanded = expandedCategory === catGroup.routeCategory;
@@ -121,7 +128,11 @@ export function RouteSelectionGroups({
             >
               <div className="route-options">
                 {activeCategoryGroup.options.map((option) => {
-                  const accessibleName = `${activeGroup.jurisdictionLabel} · ${activeCategoryGroup.categoryLabel} · ${option.displayName}${
+                  const localizedDisplayName =
+                    locale === 'en'
+                      ? formatRouteDisplayName(option.routeId, locale)
+                      : option.displayName;
+                  const accessibleName = `${activeGroup.jurisdictionLabel} · ${activeCategoryGroup.categoryLabel} · ${localizedDisplayName}${
                     option.eyebrow ? ` · ${option.eyebrow}` : ''
                   }`;
 
@@ -134,7 +145,7 @@ export function RouteSelectionGroups({
                       disabled={disabled}
                       onClick={() => onSelectRoute(option.routeId)}
                     >
-                      <span className="route-option-title">{option.displayName}</span>
+                      <span className="route-option-title">{localizedDisplayName}</span>
                       {option.eyebrow ? (
                         <span className="route-option-official">{option.eyebrow}</span>
                       ) : null}

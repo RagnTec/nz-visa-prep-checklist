@@ -22,7 +22,12 @@ export type SavedWorkspaceReadResult =
   | { kind: 'empty'; workspace: Workspace }
   | { kind: 'current'; workspace: Workspace; savedWorkspace: SavedWorkspace }
   | { kind: 'future'; schemaVersion: number; rawData: unknown }
-  | { kind: 'invalid'; errors: readonly string[]; rawData: unknown };
+  | {
+      kind: 'invalid';
+      errors: readonly string[];
+      rawData: unknown;
+      reason?: 'read_failed';
+    };
 
 export function createEmptyWorkspace(): Workspace {
   return {

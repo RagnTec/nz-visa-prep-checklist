@@ -3,7 +3,6 @@
   { "id": "offer-missing", "when": { "field": "study.hasOffer", "operator": "equals", "value": false }, "addChecklistItems": ["study.offer.pending"] },
   { "id": "tuition-paid", "when": { "field": "study.tuitionPaid", "operator": "equals", "value": true }, "addChecklistItems": ["study.tuitionReceipt"] },
   { "id": "tuition-not-paid", "when": { "field": "study.tuitionPaid", "operator": "equals", "value": false }, "addChecklistItems": ["study.tuitionPlan"] },
-  { "id": "course-timeline", "when": { "field": "study.courseStatus", "operator": "in", "value": ["not_started", "already_started", "deferred_or_changed", "unclear"] }, "addChecklistItems": ["study.courseTimeline"] },
   { "id": "course-start-past", "when": { "field": "_effects.courseStartPast", "operator": "equals", "value": true }, "addChecklistItems": ["study.courseStartPast"] },
   { "id": "application-timing-soon", "when": { "field": "_effects.applicationTimingSoon", "operator": "equals", "value": true }, "addChecklistItems": ["application.timingReview"] },
   { "id": "education-completion-evidence", "when": { "all": [{ "field": "_effects.materialProfileIncomplete", "operator": "equals", "value": false }, { "field": "education.recordContexts", "operator": "contains", "value": "completed_qualification" }] }, "addChecklistItems": ["education.completionEvidence"] },

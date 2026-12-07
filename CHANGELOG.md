@@ -8,6 +8,8 @@ The format follows Keep a Changelog principles. The project is currently in deve
 
 ### Added
 
+- **Official form preparation & readiness reconciliation**: Structured tracking for official online application fields with bidirectional checklist readiness reconciliation.
+- **Prompt preparation & local model generation**: Contextual prompt preparation for study continuity and background explanations, with optional loopback-only OpenAI-compatible local model integration.
 - **Multi-applicant & application management**: Application Center to create, switch between, and track preparation progress across multiple applicants and separate applications.
 - **Expanded route coverage**: Support for 11 visa routes across New Zealand, Canada, Australia, and the United States, covering Study, Visit, and Work categories.
 - **Hierarchical route selection**: Progressive disclosure workflow navigating smoothly by jurisdiction, route category, and specific visa route.
@@ -15,6 +17,10 @@ The format follows Keep a Changelog principles. The project is currently in deve
 - **Deterministic checklist generation**: Configuration-driven, pure-rule checklist engines tailored to factual circumstances for each supported route.
 - **Material necessity & layer presentation**: Clear presentation distinguishing official-source requirements and guidance, conditional or potentially requested evidence, and VisaHelper product-organisation guidance.
 - **Lazy-loaded survey boundary**: Code-split SurveyJS runtime and styling for rapid initial application shell loading.
+
+### Deferred
+
+- **Visa route discovery & explainable matching**: Exploratory knowledge hubs and discovery matching are deferred to future releases.
 
 ### Known non-blocking limitations
 

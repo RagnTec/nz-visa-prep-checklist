@@ -1,12 +1,11 @@
 import type { Workspace, Person } from './workspace';
-import type { ChecklistItem, ChecklistRule, SavedProject } from './types';
+import type { SavedProject } from './types';
 import {
   isRegisteredRouteId,
   getRoutePack,
   SUPPORTED_ROUTE_OPTIONS
 } from '../content/registry';
-import { normalizeSurveyAnswers } from './answers';
-import { generateChecklist } from './checklist';
+import { buildPreparationSnapshot, type PreparationStage } from './preparationSnapshot';
 import { getSavedSurveyPage } from '../storage/uiSurveyPage';
 import type { RoutePack } from './route';
 import { getMessages, formatRoutePrimaryLabel, type ApplicationProgressFormatters } from '../i18n';
@@ -20,6 +19,14 @@ export interface HubApplicationSummary {
   readonly isRouteAvailable: boolean;
   readonly isActive: boolean;
   readonly progressSummary?: string;
+  readonly progressPercent?: number;
+  readonly completedCount?: number;
+  readonly totalCount?: number;
+  readonly stage?: PreparationStage;
+  readonly needsReviewCount?: number;
+  readonly formCompletedCount?: number;
+  readonly formTotalCount?: number;
+  readonly sourceReviewPendingCount?: number;
   readonly updatedAt?: string;
   readonly formattedUpdatedAt?: string;
 }
@@ -38,11 +45,19 @@ export interface HubIntegrityIssue {
   readonly message: string;
 }
 
+export interface HubRelationship {
+  readonly relationshipId: string;
+  readonly kind: 'spouse_or_partner' | 'parent_child' | 'guardian_dependent';
+  readonly personAName: string;
+  readonly personBName: string;
+}
+
 export interface ApplicationHubReadModel {
   readonly people: readonly HubPerson[];
   readonly activeApplicationId: string | null;
   readonly hasActiveApplication: boolean;
   readonly issues: readonly HubIntegrityIssue[];
+  readonly relationships?: readonly HubRelationship[];
 }
 
 export interface RouteResolution {
@@ -84,7 +99,8 @@ export function formatApplicationTimestamp(isoString?: string | null): string | 
 export type ApplicationProgressState =
   | { readonly kind: 'checklist'; readonly completeCount: number; readonly totalCount: number }
   | { readonly kind: 'survey_in_progress' }
-  | { readonly kind: 'survey_step'; readonly currentStep: number; readonly totalSteps: number };
+  | { readonly kind: 'survey_step'; readonly currentStep: number; readonly totalSteps: number }
+  | { readonly kind: 'material_profile_incomplete' };
 
 export function formatApplicationProgress(
   state: ApplicationProgressState,
@@ -97,6 +113,8 @@ export function formatApplicationProgress(
       return formatters.surveyInProgress;
     case 'survey_step':
       return formatters.surveyStep(state.currentStep, state.totalSteps);
+    case 'material_profile_incomplete':
+      return '情况问卷信息待补充';
   }
 }
 
@@ -128,23 +146,14 @@ export function deriveApplicationProgressState(
 
   if (isCompleted) {
     try {
-      const answers = project.answers ?? {};
-      const effects = routePack.evaluateEffects(normalizeSurveyAnswers(answers), {
-        checklistGenerated: true
-      });
-      const items = generateChecklist(
-        effects.answersForChecklist,
-        routePack.items as ChecklistItem[],
-        routePack.rules as ChecklistRule[]
-      );
-      const statuses = project.statuses ?? {};
-      const completeCount = items.filter((item) =>
-        ['prepared', 'not_applicable'].includes(statuses[item.id] ?? 'not_started')
-      ).length;
+      const snapshot = buildPreparationSnapshot({ pack: routePack, project });
+      if (snapshot.materialProfileIncomplete) {
+        return { kind: 'material_profile_incomplete' };
+      }
       return {
         kind: 'checklist',
-        completeCount,
-        totalCount: items.length
+        completeCount: snapshot.completedCount,
+        totalCount: snapshot.totalCount
       };
     } catch {
       return undefined;
@@ -334,6 +343,7 @@ export function buildApplicationHubReadModel(
     let progressSummary: string | undefined;
     let updatedAt: string | undefined;
     let formattedUpdatedAt: string | undefined;
+    let snapshotFields: Partial<HubApplicationSummary> = {};
 
     if (input.resolveProjectSummary) {
       const customSummary = input.resolveProjectSummary(trimmedAppId);
@@ -344,7 +354,7 @@ export function buildApplicationHubReadModel(
       }
     } else if (input.projects) {
       let project: SavedProject | undefined;
-      if (input.projects instanceof Map || (typeof (input.projects as any).get === 'function')) {
+      if (input.projects instanceof Map || typeof (input.projects as ReadonlyMap<string, SavedProject>).get === 'function') {
         project = (input.projects as ReadonlyMap<string, SavedProject>).get(trimmedAppId);
       } else if (Array.isArray(input.projects)) {
         project = (input.projects as readonly SavedProject[]).find((p) => p.id === trimmedAppId);
@@ -355,6 +365,25 @@ export function buildApplicationHubReadModel(
         progressSummary = deriveApplicationProgress(project, input.resolveRoutePack);
         updatedAt = project.updatedAt;
         formattedUpdatedAt = formatApplicationTimestamp(project.updatedAt);
+        const packResolver = input.resolveRoutePack ?? getRoutePack;
+        if (project.routeId && (packResolver !== getRoutePack || isRegisteredRouteId(project.routeId))) {
+          try {
+            const pack = packResolver(project.routeId);
+            const snapshot = buildPreparationSnapshot({ pack, project });
+            snapshotFields = {
+              progressPercent: snapshot.percent,
+              completedCount: snapshot.completedCount,
+              totalCount: snapshot.totalCount,
+              stage: snapshot.stage,
+              needsReviewCount: snapshot.needsReviewCount,
+              formCompletedCount: snapshot.formCompletedCount,
+              formTotalCount: snapshot.formTotalCount,
+              sourceReviewPendingCount: snapshot.sourceReviewPendingCount
+            };
+          } catch {
+            // Preserve partial hub rendering if route pack lookup fails
+          }
+        }
       }
     }
 
@@ -366,9 +395,10 @@ export function buildApplicationHubReadModel(
       officialName,
       isRouteAvailable: isAvailable,
       isActive,
-      progressSummary,
-      updatedAt,
-      formattedUpdatedAt
+      ...(progressSummary !== undefined ? { progressSummary } : {}),
+      ...snapshotFields,
+      ...(updatedAt !== undefined ? { updatedAt } : {}),
+      ...(formattedUpdatedAt !== undefined ? { formattedUpdatedAt } : {})
     };
 
     personEntry.apps.push(summary);
@@ -383,11 +413,38 @@ export function buildApplicationHubReadModel(
     };
   });
 
+  const relationships: HubRelationship[] = [];
+  for (const rel of workspace.relationships) {
+    const personAId =
+      rel.kind === 'spouse_or_partner'
+        ? rel.personAId
+        : rel.kind === 'parent_child'
+        ? rel.parentPersonId
+        : rel.guardianPersonId;
+    const personBId =
+      rel.kind === 'spouse_or_partner'
+        ? rel.personBId
+        : rel.kind === 'parent_child'
+        ? rel.childPersonId
+        : rel.dependentPersonId;
+    const personA = personMap.get(personAId)?.person;
+    const personB = personMap.get(personBId)?.person;
+    if (personA && personB) {
+      relationships.push({
+        relationshipId: rel.relationshipId,
+        kind: rel.kind,
+        personAName: personA.displayName,
+        personBName: personB.displayName
+      });
+    }
+  }
+
   return {
     people,
     activeApplicationId: foundActiveAppId,
     hasActiveApplication: foundActiveAppId !== null,
-    issues
+    issues,
+    ...(relationships.length > 0 ? { relationships } : {})
   };
 }
 

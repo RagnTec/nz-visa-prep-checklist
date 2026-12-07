@@ -8,11 +8,30 @@ import { clearSavedSurveyPage, getSavedSurveyPage, setSavedSurveyPage } from '..
 import { setSavedActiveApplicationId } from '../src/storage/uiActiveApplication';
 
 const storage = vi.hoisted(() => ({
+  StaleWriteGenerationError: class StaleWriteGenerationError extends Error {
+    expectedGeneration: number;
+    actualGeneration: number;
+    constructor(expectedGeneration: number, actualGeneration: number) {
+      super(`Stale write rejected: expected generation ${expectedGeneration}, actual ${actualGeneration}`);
+      this.name = 'StaleWriteGenerationError';
+      this.expectedGeneration = expectedGeneration;
+      this.actualGeneration = actualGeneration;
+    }
+  },
+  getWorkspaceRestoreGeneration: vi.fn().mockResolvedValue(0),
   deleteProject: vi.fn(),
   loadProject: vi.fn(),
+  loadProjectWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadProject(id),
+    restoreGeneration: 0
+  })),
   loadProjectById: vi.fn(),
   saveProject: vi.fn(),
   loadWorkspace: vi.fn(),
+  loadWorkspaceWithGeneration: vi.fn(async (id?: string) => ({
+    readResult: await storage.loadWorkspace(id),
+    restoreGeneration: 0
+  })),
   saveWorkspace: vi.fn(),
   deleteWorkspace: vi.fn(),
   createProjectAndWorkspace: vi.fn(),

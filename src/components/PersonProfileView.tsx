@@ -9,6 +9,7 @@ import {
   updateAndSaveResidentialAddress,
   type LoadPersonFactProfileRuntimeResult
 } from '../domain/personFactProfileRuntime';
+import { useI18n } from '../i18n/LocaleContext';
 
 export interface PersonProfileViewProps {
   readonly workspace: Workspace;
@@ -16,13 +17,14 @@ export interface PersonProfileViewProps {
   readonly onBack: () => void;
   readonly loadProfile?: (workspace: Workspace, personId: string) => Promise<LoadPersonFactProfileRuntimeResult>;
   readonly now?: () => string;
+  readonly expectedRestoreGeneration?: number;
 }
 
-function formatConfirmedTimestamp(isoString: string): string {
+function formatConfirmedTimestamp(isoString: string, locale: 'zh-CN' | 'en'): string {
   try {
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleString('zh-CN', {
+    return d.toLocaleString(locale === 'en' ? 'en-GB' : 'zh-CN', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -39,8 +41,11 @@ export function PersonProfileView({
   person,
   onBack,
   loadProfile = loadPersonFactProfileForWorkspacePerson,
-  now
+  now,
+  expectedRestoreGeneration
 }: PersonProfileViewProps) {
+  const { locale, t } = useI18n();
+  const saveOptions = expectedRestoreGeneration !== undefined ? { expectedRestoreGeneration } : undefined;
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [profile, setProfile] = useState<PersonFactProfile | null>(null);
@@ -135,10 +140,15 @@ export function PersonProfileView({
     setActionError(null);
     try {
       const confirmedAt = getConfirmationTimestamp();
-      const result = await updateAndSaveDateOfBirth(workspace, profile, {
-        date: dobValue.trim(),
-        lastConfirmedAt: confirmedAt
-      });
+      const result = await updateAndSaveDateOfBirth(
+        workspace,
+        profile,
+        {
+          date: dobValue.trim(),
+          lastConfirmedAt: confirmedAt
+        },
+        saveOptions
+      );
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -157,7 +167,7 @@ export function PersonProfileView({
     setIsSaving(true);
     setActionError(null);
     try {
-      const result = await clearAndSaveFact(workspace, profile, 'dateOfBirth');
+      const result = await clearAndSaveFact(workspace, profile, 'dateOfBirth', saveOptions);
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -177,10 +187,15 @@ export function PersonProfileView({
     setActionError(null);
     try {
       const confirmedAt = getConfirmationTimestamp();
-      const result = await updateAndSaveEmail(workspace, profile, {
-        email: emailValue.trim(),
-        lastConfirmedAt: confirmedAt
-      });
+      const result = await updateAndSaveEmail(
+        workspace,
+        profile,
+        {
+          email: emailValue.trim(),
+          lastConfirmedAt: confirmedAt
+        },
+        saveOptions
+      );
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -199,7 +214,7 @@ export function PersonProfileView({
     setIsSaving(true);
     setActionError(null);
     try {
-      const result = await clearAndSaveFact(workspace, profile, 'email');
+      const result = await clearAndSaveFact(workspace, profile, 'email', saveOptions);
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -232,10 +247,15 @@ export function PersonProfileView({
         countryCodeOrName: countryValue.trim() || undefined
       };
 
-      const result = await updateAndSaveResidentialAddress(workspace, profile, {
-        address: structuredAddress,
-        lastConfirmedAt: confirmedAt
-      });
+      const result = await updateAndSaveResidentialAddress(
+        workspace,
+        profile,
+        {
+          address: structuredAddress,
+          lastConfirmedAt: confirmedAt
+        },
+        saveOptions
+      );
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -254,7 +274,7 @@ export function PersonProfileView({
     setIsSaving(true);
     setActionError(null);
     try {
-      const result = await clearAndSaveFact(workspace, profile, 'residentialAddress');
+      const result = await clearAndSaveFact(workspace, profile, 'residentialAddress', saveOptions);
       if (!result.success) {
         setActionError(result.error);
       } else {
@@ -271,7 +291,7 @@ export function PersonProfileView({
   if (loading) {
     return (
       <section className="applicant-card">
-        <div className="loading" role="status">正在加载申请人档案...</div>
+        <div className="loading" role="status">{t('profileLoading')}</div>
       </section>
     );
   }
@@ -279,12 +299,12 @@ export function PersonProfileView({
   if (loadError || !profile) {
     return (
       <section className="applicant-card">
-        <h2>申请人档案：{person.displayName}</h2>
+        <h2>{t('profileTitlePrefix')}{person.displayName}</h2>
         <div role="alert" className="warning">
-          <p>{loadError ?? '无法读取人员档案'}</p>
+          <p>{loadError ?? t('profileLoadErrorFallback')}</p>
         </div>
         <div className="actions">
-          <button type="button" className="secondary" onClick={onBack}>返回申请</button>
+          <button type="button" className="secondary" onClick={onBack}>{t('profileBackToApp')}</button>
         </div>
       </section>
     );
@@ -298,12 +318,12 @@ export function PersonProfileView({
     <section className="applicant-card person-profile-view">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.5rem', marginBottom: '1rem' }}>
         <div>
-          <h2>申请人档案：{person.displayName}</h2>
+          <h2>{t('profileTitlePrefix')}{person.displayName}</h2>
           <p style={{ margin: 0, color: '#4b6269', fontSize: '0.95rem' }}>
-            申请人基础信息（仅保存在当前浏览器）
+            {t('profileSubtitle')}
           </p>
         </div>
-        <button type="button" className="secondary" onClick={onBack}>返回申请</button>
+        <button type="button" className="secondary" onClick={onBack}>{t('profileBackToApp')}</button>
       </div>
 
       {actionError ? (
@@ -316,15 +336,15 @@ export function PersonProfileView({
         {/* 出生日期 */}
         <div className="fact-item" style={{ border: '1px solid #d9e3e6', borderRadius: '12px', padding: '1rem', background: '#fafcfc' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>出生日期 (Date of Birth)</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>{t('profileDobTitle')}</h3>
             {editingFact !== 'dateOfBirth' ? (
               <div style={{ display: 'flex', gap: '.5rem' }}>
                 <button type="button" onClick={startEditDob} disabled={isSaving}>
-                  {dobFact ? '修改' : '填写'}
+                  {dobFact ? t('profileEditBtn') : t('profileFillBtn')}
                 </button>
                 {dobFact ? (
                   <button type="button" className="secondary" onClick={handleClearDob} disabled={isSaving}>
-                    清除
+                    {t('profileClearBtn')}
                   </button>
                 ) : null}
               </div>
@@ -334,29 +354,29 @@ export function PersonProfileView({
           {editingFact === 'dateOfBirth' ? (
             <div style={{ marginTop: '.75rem' }}>
               <label style={{ display: 'block', marginBottom: '.35rem', fontWeight: 600 }}>
-                出生日期 (YYYY-MM-DD)：
+                {t('profileDobInputLabel')}
               </label>
               <input
                 type="text"
                 className="new-person-input"
-                placeholder="例如 1995-06-15"
+                placeholder={t('profileDobPlaceholder')}
                 value={dobValue}
                 onChange={(e) => setDobValue(e.target.value)}
                 disabled={isSaving}
               />
               <div className="actions" style={{ marginTop: '.75rem' }}>
-                <button type="button" onClick={handleSaveDob} disabled={isSaving}>保存确认</button>
-                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>取消</button>
+                <button type="button" onClick={handleSaveDob} disabled={isSaving}>{t('profileSaveConfirmBtn')}</button>
+                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>{t('hubCancel')}</button>
               </div>
             </div>
           ) : (
             <div>
               <p style={{ margin: '.25rem 0', fontWeight: dobFact ? 600 : 'normal', color: dobFact ? '#1f2933' : '#61767c' }}>
-                {dobFact ? dobFact.date : '尚未填写'}
+                {dobFact ? dobFact.date : t('profileEmptyValue')}
               </p>
               {dobFact ? (
                 <p style={{ margin: '.25rem 0', fontSize: '0.85rem', color: '#61767c' }}>
-                  确认时间：{formatConfirmedTimestamp(dobFact.lastConfirmedAt)}
+                  {t('profileConfirmedAtPrefix')}{formatConfirmedTimestamp(dobFact.lastConfirmedAt, locale)}
                 </p>
               ) : null}
             </div>
@@ -366,15 +386,15 @@ export function PersonProfileView({
         {/* 联系邮箱 */}
         <div className="fact-item" style={{ border: '1px solid #d9e3e6', borderRadius: '12px', padding: '1rem', background: '#fafcfc' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>联系邮箱 (Email)</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>{t('profileEmailTitle')}</h3>
             {editingFact !== 'email' ? (
               <div style={{ display: 'flex', gap: '.5rem' }}>
                 <button type="button" onClick={startEditEmail} disabled={isSaving}>
-                  {emailFact ? '修改' : '填写'}
+                  {emailFact ? t('profileEditBtn') : t('profileFillBtn')}
                 </button>
                 {emailFact ? (
                   <button type="button" className="secondary" onClick={handleClearEmail} disabled={isSaving}>
-                    清除
+                    {t('profileClearBtn')}
                   </button>
                 ) : null}
               </div>
@@ -384,29 +404,29 @@ export function PersonProfileView({
           {editingFact === 'email' ? (
             <div style={{ marginTop: '.75rem' }}>
               <label style={{ display: 'block', marginBottom: '.35rem', fontWeight: 600 }}>
-                邮箱地址：
+                {t('profileEmailInputLabel')}
               </label>
               <input
                 type="email"
                 className="new-person-input"
-                placeholder="例如 applicant@example.com"
+                placeholder={t('profileEmailPlaceholder')}
                 value={emailValue}
                 onChange={(e) => setEmailValue(e.target.value)}
                 disabled={isSaving}
               />
               <div className="actions" style={{ marginTop: '.75rem' }}>
-                <button type="button" onClick={handleSaveEmail} disabled={isSaving}>保存确认</button>
-                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>取消</button>
+                <button type="button" onClick={handleSaveEmail} disabled={isSaving}>{t('profileSaveConfirmBtn')}</button>
+                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>{t('hubCancel')}</button>
               </div>
             </div>
           ) : (
             <div>
               <p style={{ margin: '.25rem 0', fontWeight: emailFact ? 600 : 'normal', color: emailFact ? '#1f2933' : '#61767c' }}>
-                {emailFact ? emailFact.email : '尚未填写'}
+                {emailFact ? emailFact.email : t('profileEmptyValue')}
               </p>
               {emailFact ? (
                 <p style={{ margin: '.25rem 0', fontSize: '0.85rem', color: '#61767c' }}>
-                  确认时间：{formatConfirmedTimestamp(emailFact.lastConfirmedAt)}
+                  {t('profileConfirmedAtPrefix')}{formatConfirmedTimestamp(emailFact.lastConfirmedAt, locale)}
                 </p>
               ) : null}
             </div>
@@ -416,15 +436,15 @@ export function PersonProfileView({
         {/* 居住地址 */}
         <div className="fact-item" style={{ border: '1px solid #d9e3e6', borderRadius: '12px', padding: '1rem', background: '#fafcfc' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '.5rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>居住地址 (Residential Address)</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', color: '#1f2933' }}>{t('profileAddressTitle')}</h3>
             {editingFact !== 'residentialAddress' ? (
               <div style={{ display: 'flex', gap: '.5rem' }}>
                 <button type="button" onClick={startEditAddress} disabled={isSaving}>
-                  {addressFact ? '修改' : '填写'}
+                  {addressFact ? t('profileEditBtn') : t('profileFillBtn')}
                 </button>
                 {addressFact ? (
                   <button type="button" className="secondary" onClick={handleClearAddress} disabled={isSaving}>
-                    清除
+                    {t('profileClearBtn')}
                   </button>
                 ) : null}
               </div>
@@ -435,12 +455,12 @@ export function PersonProfileView({
             <div style={{ marginTop: '.75rem', display: 'grid', gap: '.65rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>
-                  详细地址行（每行一条）：
+                  {t('profileAddressLinesLabel')}
                 </label>
                 <textarea
                   className="new-person-input"
                   style={{ width: '100%', minHeight: '60px', resize: 'vertical' }}
-                  placeholder="街道、门牌、公寓单元等"
+                  placeholder={t('profileAddressLinesPlaceholder')}
                   value={addressLinesValue}
                   onChange={(e) => setAddressLinesValue(e.target.value)}
                   disabled={isSaving}
@@ -448,7 +468,7 @@ export function PersonProfileView({
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.65rem' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>城市 / 区县：</label>
+                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>{t('profileLocalityLabel')}</label>
                   <input
                     type="text"
                     className="new-person-input"
@@ -458,7 +478,7 @@ export function PersonProfileView({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>省 / 州 / 大区：</label>
+                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>{t('profileRegionLabel')}</label>
                   <input
                     type="text"
                     className="new-person-input"
@@ -470,7 +490,7 @@ export function PersonProfileView({
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.65rem' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>邮政编码：</label>
+                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>{t('profilePostalCodeLabel')}</label>
                   <input
                     type="text"
                     className="new-person-input"
@@ -480,11 +500,11 @@ export function PersonProfileView({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>国家 / 地区：</label>
+                  <label style={{ display: 'block', marginBottom: '.25rem', fontWeight: 600 }}>{t('profileCountryLabel')}</label>
                   <input
                     type="text"
                     className="new-person-input"
-                    placeholder="如 NZ 或 New Zealand"
+                    placeholder={t('profileCountryPlaceholder')}
                     value={countryValue}
                     onChange={(e) => setCountryValue(e.target.value)}
                     disabled={isSaving}
@@ -492,8 +512,8 @@ export function PersonProfileView({
                 </div>
               </div>
               <div className="actions" style={{ marginTop: '.75rem' }}>
-                <button type="button" onClick={handleSaveAddress} disabled={isSaving}>保存确认</button>
-                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>取消</button>
+                <button type="button" onClick={handleSaveAddress} disabled={isSaving}>{t('profileSaveConfirmBtn')}</button>
+                <button type="button" className="secondary" onClick={cancelEdit} disabled={isSaving}>{t('hubCancel')}</button>
               </div>
             </div>
           ) : (
@@ -514,11 +534,11 @@ export function PersonProfileView({
                       .join(', ')}
                   </div>
                   <p style={{ margin: '.4rem 0 0', fontSize: '0.85rem', color: '#61767c' }}>
-                    确认时间：{formatConfirmedTimestamp(addressFact.lastConfirmedAt)}
+                    {t('profileConfirmedAtPrefix')}{formatConfirmedTimestamp(addressFact.lastConfirmedAt, locale)}
                   </p>
                 </div>
               ) : (
-                <p style={{ margin: '.25rem 0', color: '#61767c' }}>尚未填写</p>
+                <p style={{ margin: '.25rem 0', color: '#61767c' }}>{t('profileEmptyValue')}</p>
               )}
             </div>
           )}

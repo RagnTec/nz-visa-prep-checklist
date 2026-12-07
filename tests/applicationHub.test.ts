@@ -10,6 +10,17 @@ import {
   getApplicationsForPerson
 } from '../src/domain/applicationHub';
 import { setSavedSurveyPage, clearSavedSurveyPage } from '../src/storage/uiSurveyPage';
+import { buildPreparationFieldKey } from '../src/domain/preparationFieldState';
+
+const completeNzMaterialProfile = {
+  education: { recordContexts: ['completed_qualification'] },
+  english: { providerEvidenceStatus: 'available' },
+  documents: {
+    originContext: 'mainland_china',
+    nonEnglishEvidenceStatus: 'none_known'
+  },
+  family: { linkedApplicationContext: 'none' }
+};
 
 describe('Application Hub Read Model Foundation', () => {
   it('groups one Person with one Application correctly', () => {
@@ -463,7 +474,8 @@ describe('deriveApplicationProgress', () => {
       surveyCompleted: true,
       answers: {
         'study.hasOffer': true,
-        'study.tuitionPaid': true
+        'study.tuitionPaid': true,
+        ...completeNzMaterialProfile
       },
       statuses: {
         'identity.passport': 'prepared'
@@ -474,6 +486,30 @@ describe('deriveApplicationProgress', () => {
     const progress = deriveApplicationProgress(project);
     expect(progress).toBeDefined();
     expect(progress).toMatch(/^材料清单 · 1 \/ \d+ 已处理$/);
+  });
+
+  it('requires additional material profile information for submitted but incomplete questionnaires', () => {
+    const project: SavedProject = {
+      id: 'app-test',
+      routeId: 'nz-student-fee-paying',
+      schemaVersion: 7,
+      surveyCompleted: true,
+      answers: {
+        'study.hasOffer': true,
+        'study.tuitionPaid': true
+      },
+      statuses: {
+        'identity.passport': 'prepared'
+      },
+      updatedAt: '2026-09-01T10:00:00.000Z'
+    };
+
+    const original = JSON.stringify(project);
+
+    expect(deriveApplicationProgress(project))
+      .toBe('情况问卷信息待补充');
+
+    expect(JSON.stringify(project)).toBe(original);
   });
 
   it('maps valid saved Survey page to exact static page index', () => {
@@ -668,7 +704,10 @@ describe('deriveApplicationProgress', () => {
         routeId: 'nz-student-fee-paying',
         schemaVersion: 1,
         surveyCompleted: true,
-        answers: { 'study.hasOffer': true },
+        answers: {
+          'study.hasOffer': true,
+          ...completeNzMaterialProfile
+        },
         statuses: {},
         updatedAt: '2026-09-01T10:00:00.000Z'
       },
@@ -688,5 +727,230 @@ describe('deriveApplicationProgress', () => {
 
     expect(aliceApps[0].progressSummary).toMatch(/^材料清单 · 0 \/ \d+ 已处理$/);
     expect(aliceApps[1].progressSummary).toBe('情况问卷 · 2 / 7');
+  });
+});
+
+describe('Application Hub Effective Status Consistency (Phase C3)', () => {
+  const syntheticHubRoutePack: RoutePack = {
+    id: 'synthetic-hub-route',
+    jurisdiction: 'nz',
+    routeCategory: 'study',
+    title: 'Synthetic Hub Route',
+    defaultExportFileName: 'synthetic-hub',
+    questions: {
+      pages: [
+        { name: 'page-1', title: 'Page 1' }
+      ]
+    },
+    items: [
+      {
+        id: 'doc-item',
+        category: 'Identity',
+        title: 'Passport Document',
+        requirementType: 'usually_required',
+        evidenceLayer: 'inz_visa',
+        why: 'Identity proof',
+        steps: ['Upload passport'],
+        sourceIds: ['source-1'],
+        defaultIncluded: true
+      },
+      {
+        id: 'form-item',
+        kind: 'official_form',
+        category: 'Form',
+        title: 'Online Application Form',
+        requirementType: 'usually_required',
+        evidenceLayer: 'inz_visa',
+        why: 'Official application form',
+        steps: ['Complete form'],
+        sourceIds: ['source-1'],
+        defaultIncluded: true,
+        preparationFields: [
+          {
+            fieldKey: 'field-1',
+            label: 'Field 1'
+          },
+          {
+            fieldKey: 'field-2',
+            label: 'Field 2'
+          }
+        ]
+      }
+    ],
+    rules: [],
+    sources: [
+      {
+        id: 'source-1',
+        title: 'Source 1',
+        url: 'https://example.com',
+        publisher: 'Publisher',
+        checkedAt: '2026-09-01'
+      }
+    ],
+    evaluateEffects: (answers) => ({
+      answersForChecklist: answers,
+      validationErrors: {},
+      warnings: {}
+    })
+  };
+
+  const resolver = () => syntheticHubRoutePack;
+
+  it('preserves ordinary ChecklistItem behavior: raw prepared counts, raw not_started does not', () => {
+    const projectWithPreparedDoc: SavedProject = {
+      id: 'app-ordinary',
+      routeId: 'synthetic-hub-route',
+      schemaVersion: 1,
+      surveyCompleted: true,
+      answers: {},
+      statuses: {
+        'doc-item': 'prepared',
+        'form-item': 'not_started'
+      },
+      updatedAt: '2026-09-01T10:00:00.000Z'
+    };
+    expect(deriveApplicationProgress(projectWithPreparedDoc, resolver)).toBe('材料清单 · 1 / 2 已处理');
+
+    const projectWithNotStartedDoc: SavedProject = {
+      ...projectWithPreparedDoc,
+      statuses: {
+        'doc-item': 'not_started',
+        'form-item': 'not_started'
+      }
+    };
+    expect(deriveApplicationProgress(projectWithNotStartedDoc, resolver)).toBe('材料清单 · 0 / 2 已处理');
+  });
+
+  it('counts official_form as completed in Hub when all active preparationFields are prepared, even if raw form status is not_started', () => {
+    const projectWithPreparedFields: SavedProject = {
+      id: 'app-form-complete',
+      routeId: 'synthetic-hub-route',
+      schemaVersion: 1,
+      surveyCompleted: true,
+      answers: {},
+      statuses: {
+        'doc-item': 'not_started',
+        'form-item': 'not_started' // Note: raw status remains not_started
+      },
+      preparationFieldStatuses: {
+        [buildPreparationFieldKey('form-item', 'field-1')]: { status: 'prepared' },
+        [buildPreparationFieldKey('form-item', 'field-2')]: { status: 'prepared' }
+      },
+      updatedAt: '2026-09-01T10:00:00.000Z'
+    };
+
+    // raw statuses has 0 completed, but effectiveStatuses rolls up form-item to prepared
+    expect(deriveApplicationProgress(projectWithPreparedFields, resolver)).toBe('材料清单 · 1 / 2 已处理');
+  });
+
+  it('does NOT count official_form as completed in Hub when only partial preparationFields are resolved (effective in_progress)', () => {
+    const projectWithPartialFields: SavedProject = {
+      id: 'app-form-partial',
+      routeId: 'synthetic-hub-route',
+      schemaVersion: 1,
+      surveyCompleted: true,
+      answers: {},
+      statuses: {
+        'doc-item': 'not_started',
+        'form-item': 'not_started'
+      },
+      preparationFieldStatuses: {
+        [buildPreparationFieldKey('form-item', 'field-1')]: { status: 'prepared' },
+        [buildPreparationFieldKey('form-item', 'field-2')]: { status: 'in_progress' }
+      },
+      updatedAt: '2026-09-01T10:00:00.000Z'
+    };
+
+    // effective status is 'in_progress', which does NOT count as complete
+    expect(deriveApplicationProgress(projectWithPartialFields, resolver)).toBe('材料清单 · 0 / 2 已处理');
+  });
+
+  it('counts official_form as completed in Hub when active preparationFields are a combination of prepared and not_applicable', () => {
+    const projectWithPreparedAndNa: SavedProject = {
+      id: 'app-form-na',
+      routeId: 'synthetic-hub-route',
+      schemaVersion: 1,
+      surveyCompleted: true,
+      answers: {},
+      statuses: {
+        'doc-item': 'not_started',
+        'form-item': 'not_started' // raw status is not_started
+      },
+      preparationFieldStatuses: {
+        [buildPreparationFieldKey('form-item', 'field-1')]: { status: 'prepared' },
+        [buildPreparationFieldKey('form-item', 'field-2')]: { status: 'not_applicable' }
+      },
+      updatedAt: '2026-09-01T10:00:00.000Z'
+    };
+
+    // resolvedCount === activeCount -> effectiveStatus is prepared
+    expect(deriveApplicationProgress(projectWithPreparedAndNa, resolver)).toBe('材料清单 · 1 / 2 已处理');
+  });
+
+  it('isolates preparationFieldStatuses strictly per SavedProject in buildApplicationHubReadModel', () => {
+    const workspace: Workspace = {
+      people: [
+        { personId: 'person-alice', displayName: 'Alice' },
+        { personId: 'person-bob', displayName: 'Bob' }
+      ],
+      relationships: [],
+      applications: [
+        {
+          applicationId: 'app-alice',
+          applicantPersonId: 'person-alice',
+          routeId: 'synthetic-hub-route'
+        },
+        {
+          applicationId: 'app-bob',
+          applicantPersonId: 'person-bob',
+          routeId: 'synthetic-hub-route'
+        }
+      ]
+    };
+
+    const projects: Record<string, SavedProject> = {
+      'app-alice': {
+        id: 'app-alice',
+        routeId: 'synthetic-hub-route',
+        schemaVersion: 1,
+        surveyCompleted: true,
+        answers: {},
+        statuses: {
+          'doc-item': 'not_started',
+          'form-item': 'not_started'
+        },
+        preparationFieldStatuses: {
+          [buildPreparationFieldKey('form-item', 'field-1')]: { status: 'prepared' },
+          [buildPreparationFieldKey('form-item', 'field-2')]: { status: 'prepared' }
+        },
+        updatedAt: '2026-09-01T10:00:00.000Z'
+      },
+      'app-bob': {
+        id: 'app-bob',
+        routeId: 'synthetic-hub-route',
+        schemaVersion: 1,
+        surveyCompleted: true,
+        answers: {},
+        statuses: {
+          'doc-item': 'not_started',
+          'form-item': 'not_started'
+        },
+        preparationFieldStatuses: {},
+        updatedAt: '2026-09-01T10:00:00.000Z'
+      }
+    };
+
+    const model = buildApplicationHubReadModel({
+      workspace,
+      projects,
+      resolveRoute: () => ({ label: 'Synthetic Route', isAvailable: true }),
+      resolveRoutePack: resolver
+    });
+
+    const aliceApp = model.people.find((p) => p.personId === 'person-alice')?.applications[0];
+    const bobApp = model.people.find((p) => p.personId === 'person-bob')?.applications[0];
+
+    expect(aliceApp?.progressSummary).toBe('材料清单 · 1 / 2 已处理');
+    expect(bobApp?.progressSummary).toBe('材料清单 · 0 / 2 已处理');
   });
 });
