@@ -1,0 +1,41 @@
+[
+  {
+    "id": "jp.tourism.identity.passportAndForm",
+    "category": "核心身份与申请表",
+    "title": "中国普通护照原件、照片及签证申请表",
+    "requirementType": "usually_required",
+    "evidenceLayer": "jp_mofa_visa",
+    "why": "个人单次赴日旅游须提供有效中国普通护照、符合规格的证件照片及按所属领区要求填写的签证申请表。",
+    "steps": [
+      "确认护照有效期，准备白底近期证件照并按所属使领馆/指定代办机构格式填写申请表。"
+    ],
+    "sourceIds": ["mofa.jp.china-visitors"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "jp.tourism.residence.consularAndHukou",
+    "category": "常住地与领区材料",
+    "title": "常住地与领区管辖证明（户口本/居住证）",
+    "requirementType": "usually_required",
+    "evidenceLayer": "jp_mofa_visa",
+    "why": "日本驻华使领馆严格按常住地划分领区管辖，跨领区常住申请人须提供有效居住证或居住证明。",
+    "steps": [
+      "准备户口本相关页复印件；若常住地与户籍地不在同一领区，补充有效居住证。"
+    ],
+    "sourceIds": ["mofa.jp.china-visitors"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "jp.tourism.channel.verifyAgencyAndFinancial",
+    "category": "渠道与经济能力材料",
+    "title": "核对所属领区指定代办机构清单与经济能力材料要求",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "jp_mofa_visa",
+    "why": "日本驻华各领区及不同指定代办机构对经济能力证明（在职/流水/纳税等）及 eVISA 适用范围要求存在差异，本工具不设定统一收入或资产门槛。",
+    "steps": [
+      "在所属日本驻华使领馆官网确认有资质的指定代办机构名单，并按该领区/代办机构最新要求核对个人经济能力及行程预订凭证。"
+    ],
+    "sourceIds": ["mofa.jp.china-visitors", "mofa.jp.evisa"],
+    "defaultIncluded": false
+  }
+]

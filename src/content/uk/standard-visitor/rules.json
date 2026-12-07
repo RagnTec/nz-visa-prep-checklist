@@ -1,0 +1,17 @@
+[
+  {
+    "id": "uk.visitor.rule.selfFunding",
+    "when": { "field": "funding.supportType", "operator": "equals", "value": "self" },
+    "addChecklistItems": ["uk.visitor.funding.selfEvidence"]
+  },
+  {
+    "id": "uk.visitor.rule.sponsorFunding",
+    "when": { "field": "funding.supportType", "operator": "equals", "value": "sponsor" },
+    "addChecklistItems": ["uk.visitor.funding.sponsorEvidence"]
+  },
+  {
+    "id": "uk.visitor.rule.hostInvitation",
+    "when": { "field": "travel.hasUkContactOrHost", "operator": "equals", "value": "yes" },
+    "addChecklistItems": ["uk.visitor.travel.hostInvitation"]
+  }
+]

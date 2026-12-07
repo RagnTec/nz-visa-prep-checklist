@@ -1,0 +1,54 @@
+[
+  {
+    "id": "nz.partnerWork.identity.passport",
+    "category": "申请人核心身份材料",
+    "title": "申请人有效护照、照片及个人申请表信息",
+    "requirementType": "usually_required",
+    "evidenceLayer": "inz_visa",
+    "why": "配偶工作签证为配偶本人的独立签证申请，需单独准备本人有效护照、照片及无犯罪/体检（按停留时长与适用条件）记录。",
+    "steps": [
+      "准备配偶本人有效护照信息页及符合 INZ 标准的照片，保持独立申请进度与主申请人申请分开管理。"
+    ],
+    "sourceIds": ["inz.partner-student-work"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "nz.partnerWork.supporting.qualificationCheck",
+    "category": "支持签证与课程核对",
+    "title": "核对支持方学生签证资格与课程级别（7 级及以上/特定清单）",
+    "requirementType": "usually_required",
+    "evidenceLayer": "inz_visa",
+    "why": "并非所有新西兰学生签证均可支持配偶工作签证，须按 INZ 官方规定核对支持方所读学历级别或绿色清单/特定资格条件。",
+    "steps": [
+      "准备支持方学生签证页/Offer of Place 及学校确认文件，对照 INZ 官方条件核实支持资格（如本地工作区已有相关学生申请记录，仅作上下文对照）。"
+    ],
+    "sourceIds": ["inz.partner-student-work", "inz.bringing-family-student"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "nz.partnerWork.relationship.evidence",
+    "category": "伴侣关系证明",
+    "title": "真实且稳定的伴侣关系与共同居住证明",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "inz_visa",
+    "why": "INZ 要求提供客观、可追溯的真实稳定伴侣关系及共同居住证据（如联名账户、联名租约、共同账单、合影与通信记录），不从主申请状态自动推定关系有效性。",
+    "steps": [
+      "按时间线整理结婚证/民事结合证明（如适用）及双方共同居住与财务/生活关联证明。"
+    ],
+    "sourceIds": ["inz.partner-student-work"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "nz.partnerWork.supporting.concurrentNotice",
+    "category": "同步申请提醒",
+    "title": "核对主申请人与配偶同步申请时间线与各自资金要求",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "inz_visa",
+    "why": "若主申请人与配偶同步准备申请，两份申请仍各自独立评估，且需确认各自的资金与体检/品行安排。",
+    "steps": [
+      "在申请中心分别为学生本人与配偶维护独立申请档案，勿跨申请静默复制个人答案。"
+    ],
+    "sourceIds": ["inz.bringing-family-student"],
+    "defaultIncluded": false
+  }
+]

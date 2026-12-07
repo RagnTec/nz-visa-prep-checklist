@@ -1,0 +1,41 @@
+[
+  {
+    "id": "au.student500.identity.passportAndCoe",
+    "category": "核心申请材料",
+    "title": "有效护照与入学确认书（CoE）",
+    "requirementType": "usually_required",
+    "evidenceLayer": "au_home_affairs_visa",
+    "why": "境外递交 Subclass 500 高等教育申请通常须持有有效护照及澳大利亚教育机构签发的 Confirmation of Enrolment (CoE)。",
+    "steps": [
+      "核对 CoE 编号、课程起止日期及海外学生健康保险（OSHC）安排。"
+    ],
+    "sourceIds": ["au.student500.overview"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "au.student500.health.oshc",
+    "category": "核心申请材料",
+    "title": "海外学生健康保险（OSHC）凭证",
+    "requirementType": "usually_required",
+    "evidenceLayer": "au_home_affairs_visa",
+    "why": "Subclass 500 申请人通常须购买覆盖在澳学习期间的合规 OSHC 保险。",
+    "steps": [
+      "确认 OSHC 保单覆盖日期并保存保险确认凭证。"
+    ],
+    "sourceIds": ["au.student500.overview"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "au.student500.tool.documentChecklistCheck",
+    "category": "核对与组织指引",
+    "title": "按院校与国籍查询官方 Document Checklist Tool（待核对）",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "au_home_affairs_visa",
+    "why": "澳大利亚内政事务部根据申请人的教育机构与护照国籍动态决定资金与英语文件是否须随申请提交，不可套用统一规则。",
+    "steps": [
+      "前往官方 Document Checklist Tool 输入学校名称与护照国家，记录工具列出的具体资金与语言文件要求。"
+    ],
+    "sourceIds": ["au.student500.docTool"],
+    "defaultIncluded": false
+  }
+]

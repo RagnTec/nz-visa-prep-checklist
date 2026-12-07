@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ca.pgwp.rule.languageOrFieldReview",
+    "when": {
+      "any": [
+        { "field": "pgwp.policyRuleCheck", "operator": "equals", "value": "language_only" },
+        { "field": "pgwp.policyRuleCheck", "operator": "equals", "value": "language_and_field" },
+        { "field": "pgwp.policyRuleCheck", "operator": "equals", "value": "unknown" }
+      ]
+    },
+    "addChecklistItems": ["ca.pgwp.policy.languageAndFieldReview"]
+  }
+]

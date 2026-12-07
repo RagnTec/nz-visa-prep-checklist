@@ -29,9 +29,9 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
       0
     );
 
-    expect(SUPPORTED_ROUTE_OPTIONS).toHaveLength(11);
-    expect(totalGroupedRoutes).toBe(11);
-    expect(totalCategoryRoutes).toBe(11);
+    expect(SUPPORTED_ROUTE_OPTIONS).toHaveLength(21);
+    expect(totalGroupedRoutes).toBe(21);
+    expect(totalCategoryRoutes).toBe(21);
 
     const allGroupedRouteIds = groups.flatMap((g) => g.options.map((o) => o.routeId));
     const allCategoryRouteIds = groups.flatMap((g) => g.categories.flatMap((c) => c.options.map((o) => o.routeId)));
@@ -44,19 +44,33 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
   it('2: groups routes under correct jurisdiction and category hierarchy, omitting empty categories', () => {
     const groups = groupRouteOptionsByJurisdiction(SUPPORTED_ROUTE_OPTIONS);
 
-    expect(groups.map((g) => g.jurisdiction)).toEqual(['nz', 'ca', 'au', 'us']);
-    expect(groups.map((g) => g.jurisdictionLabel)).toEqual(['新西兰', '加拿大', '澳大利亚', '美国']);
+    expect(groups.map((g) => g.jurisdiction)).toEqual(['nz', 'ca', 'au', 'us', 'uk', 'jp', 'fr', 'ie']);
+    expect(groups.map((g) => g.jurisdictionLabel)).toEqual([
+      '新西兰',
+      '加拿大',
+      '澳大利亚',
+      '美国',
+      '英国',
+      '日本',
+      '法国',
+      '爱尔兰'
+    ]);
 
     const nzGroup = groups.find((g) => g.jurisdiction === 'nz')!;
     const caGroup = groups.find((g) => g.jurisdiction === 'ca')!;
     const auGroup = groups.find((g) => g.jurisdiction === 'au')!;
     const usGroup = groups.find((g) => g.jurisdiction === 'us')!;
+    const ukGroup = groups.find((g) => g.jurisdiction === 'uk')!;
+    const jpGroup = groups.find((g) => g.jurisdiction === 'jp')!;
+    const frGroup = groups.find((g) => g.jurisdiction === 'fr')!;
+    const ieGroup = groups.find((g) => g.jurisdiction === 'ie')!;
 
     // Category grouping under NZ
     expect(nzGroup.categories.map((c) => c.routeCategory)).toEqual(['study', 'visit', 'work']);
     expect(nzGroup.categories.map((c) => c.categoryLabel)).toEqual(['学习', '旅游 / 访问', '工作']);
     expect(nzGroup.categories.find((c) => c.routeCategory === 'study')!.options.map((o) => o.routeId)).toEqual([
-      'nz-student-fee-paying'
+      'nz-student-fee-paying',
+      'nz-dependent-child-student'
     ]);
     expect(nzGroup.categories.find((c) => c.routeCategory === 'visit')!.options.map((o) => o.routeId)).toEqual([
       'nz-visitor'
@@ -64,7 +78,8 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
     expect(nzGroup.categories.find((c) => c.routeCategory === 'work')!.options.map((o) => o.routeId)).toEqual([
       'nz-aewv',
       'nz-china-working-holiday',
-      'nz-post-study-work'
+      'nz-post-study-work',
+      'nz-partner-of-student-work'
     ]);
 
     // Category grouping under CA
@@ -77,13 +92,19 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
       'ca-visitor'
     ]);
     expect(caGroup.categories.find((c) => c.routeCategory === 'work')!.options.map((o) => o.routeId)).toEqual([
-      'ca-employer-specific-work-permit'
+      'ca-employer-specific-work-permit',
+      'ca-post-graduation-work-permit'
     ]);
 
-    // AU only has visit category; empty study and work categories are omitted
-    expect(auGroup.categories.map((c) => c.routeCategory)).toEqual(['visit']);
-    expect(auGroup.categories.map((c) => c.categoryLabel)).toEqual(['旅游 / 访问']);
-    expect(auGroup.categories[0].options.map((o) => o.routeId)).toEqual(['au-visitor']);
+    // AU has study and visit categories; empty work category is omitted
+    expect(auGroup.categories.map((c) => c.routeCategory)).toEqual(['study', 'visit']);
+    expect(auGroup.categories.map((c) => c.categoryLabel)).toEqual(['学习', '旅游 / 访问']);
+    expect(auGroup.categories.find((c) => c.routeCategory === 'study')!.options.map((o) => o.routeId)).toEqual([
+      'au-student-500'
+    ]);
+    expect(auGroup.categories.find((c) => c.routeCategory === 'visit')!.options.map((o) => o.routeId)).toEqual([
+      'au-visitor'
+    ]);
 
     // US has study and visit categories; empty work category is omitted
     expect(usGroup.categories.map((c) => c.routeCategory)).toEqual(['study', 'visit']);
@@ -93,6 +114,30 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
     ]);
     expect(usGroup.categories.find((c) => c.routeCategory === 'visit')!.options.map((o) => o.routeId)).toEqual([
       'us-b-visitor'
+    ]);
+
+    // UK has study and visit categories; empty work category is omitted
+    expect(ukGroup.categories.map((c) => c.routeCategory)).toEqual(['study', 'visit']);
+    expect(ukGroup.categories.find((c) => c.routeCategory === 'study')!.options.map((o) => o.routeId)).toEqual([
+      'uk-student'
+    ]);
+    expect(ukGroup.categories.find((c) => c.routeCategory === 'visit')!.options.map((o) => o.routeId)).toEqual([
+      'uk-standard-visitor'
+    ]);
+
+    // JP and FR only have visit category; empty study and work categories are omitted
+    expect(jpGroup.categories.map((c) => c.routeCategory)).toEqual(['visit']);
+    expect(jpGroup.categories[0].options.map((o) => o.routeId)).toEqual(['jp-short-term-tourism']);
+    expect(frGroup.categories.map((c) => c.routeCategory)).toEqual(['visit']);
+    expect(frGroup.categories[0].options.map((o) => o.routeId)).toEqual(['fr-schengen-short-stay']);
+
+    // IE has study and visit categories; empty work category is omitted
+    expect(ieGroup.categories.map((c) => c.routeCategory)).toEqual(['study', 'visit']);
+    expect(ieGroup.categories.find((c) => c.routeCategory === 'study')!.options.map((o) => o.routeId)).toEqual([
+      'ie-long-stay-study'
+    ]);
+    expect(ieGroup.categories.find((c) => c.routeCategory === 'visit')!.options.map((o) => o.routeId)).toEqual([
+      'ie-short-stay-tourist'
     ]);
   });
 
@@ -110,11 +155,19 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
     const caBtn = screen.getByRole('button', { name: /加拿大/ });
     const auBtn = screen.getByRole('button', { name: /澳大利亚/ });
     const usBtn = screen.getByRole('button', { name: /美国/ });
+    const ukBtn = screen.getByRole('button', { name: /英国/ });
+    const jpBtn = screen.getByRole('button', { name: /日本/ });
+    const frBtn = screen.getByRole('button', { name: /法国/ });
+    const ieBtn = screen.getByRole('button', { name: /爱尔兰/ });
 
     expect(nzBtn).toHaveAttribute('aria-expanded', 'false');
     expect(caBtn).toHaveAttribute('aria-expanded', 'false');
     expect(auBtn).toHaveAttribute('aria-expanded', 'false');
     expect(usBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(ukBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(jpBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(frBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(ieBtn).toHaveAttribute('aria-expanded', 'false');
 
     // Route counts are NOT displayed on disclosure triggers
     expect(screen.queryByText(/条路线/)).not.toBeInTheDocument();
@@ -250,15 +303,17 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
   });
 
   it('7: single-route category still requires explicit expansion and empty categories remain absent', () => {
+    const singleCategoryFixture = SUPPORTED_ROUTE_OPTIONS.filter((o) => o.routeId === 'au-visitor');
     render(
       <PersonApplicationRouteView
         person={samplePerson}
         onSelectRoute={vi.fn()}
         onBack={vi.fn()}
+        routeOptions={singleCategoryFixture}
       />
     );
 
-    // Open Australia
+    // Open Australia (controlled single-category fixture)
     const auBtn = screen.getByRole('button', { name: /澳大利亚/ });
     fireEvent.click(auBtn);
 
@@ -403,7 +458,7 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
 
     // All jurisdictions collapsed
     const triggers = screen.getAllByRole('button');
-    expect(triggers).toHaveLength(4);
+    expect(triggers).toHaveLength(8);
     triggers.forEach((trigger) => {
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
@@ -430,17 +485,21 @@ describe('UX-03 — Progressive Route Disclosure and Grouping Presentation', () 
     ]);
     expect(nzGroup.options.map((o) => o.routeCategory)).toEqual([
       'study',
+      'study',
       'visit',
+      'work',
       'work',
       'work',
       'work'
     ]);
     expect(nzGroup.options.map((o) => o.routeId)).toEqual([
       'nz-student-fee-paying',
+      'nz-dependent-child-student',
       'nz-visitor',
       'nz-aewv',
       'nz-china-working-holiday',
-      'nz-post-study-work'
+      'nz-post-study-work',
+      'nz-partner-of-student-work'
     ]);
 
     // Also verify sorting when category order in input is scrambled while preserving within-category input order

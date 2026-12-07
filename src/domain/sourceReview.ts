@@ -14,6 +14,7 @@ export interface SourceReviewResult {
 
 const OFFICIAL_SOURCE_HOSTS = new Set([
   'china.usembassy-china.org.cn',
+  'france-visas.gouv.fr',
   'home-affairs.ec.europa.eu',
   'immi.homeaffairs.gov.au',
   'studyinthestates.dhs.gov',
@@ -24,6 +25,7 @@ const OFFICIAL_SOURCE_HOSTS = new Set([
   'www.gov.uk',
   'www.ice.gov',
   'www.immigration.govt.nz',
+  'www.irishimmigration.ie',
   'www.mofa.go.jp',
   'www.uscis.gov'
 ]);

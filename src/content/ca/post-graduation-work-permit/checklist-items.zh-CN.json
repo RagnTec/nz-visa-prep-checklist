@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ca.pgwp.identity.passportAndStudyPermit",
+    "category": "核心身份与身份状态材料",
+    "title": "有效护照与现行/既往学习许可（Study Permit）记录",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ircc_visa",
+    "why": "境内首次申请 PGWP 须提供有效护照及合法在加身份/学签记录，且学签有效期与毕业后申请时限直接影响资格与工签时长。",
+    "steps": [
+      "准备护照信息页及现有 Study Permit 扫描件，核对护照到期日是否足够覆盖预计 PGWP 期限。"
+    ],
+    "sourceIds": ["ircc.pgwp.eligibility", "ircc.pgwp.documents"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ca.pgwp.study.completionAndTranscript",
+    "category": "学业完成证明",
+    "title": "DLI 院校官方毕业确认信与最终成绩单",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ircc_visa",
+    "why": "IRCC 要求提供符合资格的指定学习机构（DLI）出具的完成学业正式信函及官方最终成绩单，以核实课程时长、全日制就读状态与专业方向。",
+    "steps": [
+      "向就读 DLI 院校申请官方 Completion Letter（或学位确认信）及最终完整成绩单。"
+    ],
+    "sourceIds": ["ircc.pgwp.documents"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ca.pgwp.policy.languageAndFieldReview",
+    "category": "按适用日期核对条件",
+    "title": "核对语言成绩（CLB/NCLC）及专业领域（Field of Study）要求",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ircc_visa",
+    "why": "根据学签提交日期、院校类别与学历层次，申请人可能需要提交合规语言考试成绩单，或确认所属专业是否满足特定 Field of Study 要求。",
+    "steps": [
+      "对照 IRCC PGWP eligibility 页面核对自身学签申请日期与学历层次对应的语言及专业领域要求，保留有效考试成绩单。"
+    ],
+    "sourceIds": ["ircc.pgwp.eligibility", "ircc.pgwp.documents"],
+    "defaultIncluded": false
+  }
+]

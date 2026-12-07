@@ -35,8 +35,11 @@ export function formatRouteEvidence(
         break;
       }
       case 'secondary_goal': {
-        void routeId;
-        whyShown.push('与你当前的探索目标可能存在一定交叉或衍生关联');
+        if (routeId === 'us-j1-exchange-visitor' && ev.code === 'goal:study_degree') {
+          whyShown.push('部分交流访问类别（如交换生或联合培养）与学业经历相关');
+        } else {
+          whyShown.push('与你当前的探索目标可能存在一定交叉或衍生关联');
+        }
         break;
       }
       case 'confirmed_asset': {
@@ -77,7 +80,11 @@ export function formatRouteEvidence(
       }
       case 'compatible_planning': {
         if (ev.code === 'planning:long_term_residence') {
-          confirmedFacts.push('长远规划考虑与该路线的阶段性学习/交流不冲突');
+          if (routeId === 'us-eb3-other-workers') {
+            whyShown.push('与你考虑长期海外生活或居留的规划相契合');
+          } else {
+            confirmedFacts.push('长远规划考虑与该路线的阶段性学习/交流不冲突');
+          }
         }
         break;
       }

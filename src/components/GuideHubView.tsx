@@ -22,21 +22,6 @@ export interface GuideHubViewProps {
   readonly onOpenDiscovery?: () => void;
 }
 
-function formatCountryName(code: string, locale: 'zh-CN' | 'en'): string {
-  switch (code.toLowerCase()) {
-    case 'nz':
-      return locale === 'en' ? 'New Zealand' : '新西兰';
-    case 'us':
-      return locale === 'en' ? 'United States' : '美国';
-    case 'ca':
-      return locale === 'en' ? 'Canada' : '加拿大';
-    case 'au':
-      return locale === 'en' ? 'Australia' : '澳大利亚';
-    default:
-      return code.toUpperCase();
-  }
-}
-
 function formatRouteNature(nature: RouteNature, locale: 'zh-CN' | 'en'): string {
   switch (nature) {
     case 'nonimmigrant':
@@ -194,7 +179,7 @@ export const GuideHubView: React.FC<GuideHubViewProps> = ({
         aria-labelledby={`personalized-title-${guide.routeId}`}
       >
         <div className="card-top-meta">
-          <span className="badge-country">{formatCountryName(guide.countryOrRegion, locale)}</span>
+          <span className="badge-country">{formatJurisdictionLabel(guide.countryOrRegion, locale)}</span>
           <span className={`badge-nature nature-${guide.routeNature}`}>
             {formatRouteNature(guide.routeNature, locale)}
           </span>
@@ -521,7 +506,7 @@ export const GuideHubView: React.FC<GuideHubViewProps> = ({
                     aria-labelledby={`route-title-${entry.routeId}`}
                   >
                     <div className="card-top-meta">
-                      <span className="badge-country">{formatCountryName(entry.jurisdiction, locale)}</span>
+                      <span className="badge-country">{formatJurisdictionLabel(entry.jurisdiction, locale)}</span>
                       <span className={`badge-nature ${entry.guide ? `nature-${entry.guide.routeNature}` : ''}`}>
                         {entry.guide
                           ? formatRouteNature(entry.guide.routeNature, locale)
@@ -552,11 +537,17 @@ export const GuideHubView: React.FC<GuideHubViewProps> = ({
                       {entry.coreDependency ? (
                         <div className="key-fact-row">
                           <span className="fact-label">
-                            {hasFullGuide
-                              ? (locale === 'en' ? 'Core Dependency' : '核心依赖')
-                              : (locale === 'en' ? 'Issuing Authority' : '主管机构')}
+                            {locale === 'en' ? 'Core Dependency' : '核心依赖'}
                           </span>
                           <span className="fact-value">{entry.coreDependency}</span>
+                        </div>
+                      ) : null}
+                      {entry.authorityName ? (
+                        <div className="key-fact-row">
+                          <span className="fact-label">
+                            {locale === 'en' ? 'Issuing Authority' : '主管机构'}
+                          </span>
+                          <span className="fact-value">{entry.authorityName}</span>
                         </div>
                       ) : null}
                       <div className="key-fact-row">

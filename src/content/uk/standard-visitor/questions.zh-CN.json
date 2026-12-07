@@ -1,0 +1,51 @@
+{
+  "title": "英国标准访客签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围确认",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为在英国境外申请常规短期旅游的成年申请人？",
+          "description": "当前版本仅覆盖英国境外成年申请人办理普通旅游访问（Standard Visitor）的准备流程。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，在英国境外申请普通旅游访问" },
+            { "value": "no", "text": "否（未成年、已在英国境内或其他访问类别）" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "funding_and_ties",
+      "title": "资金与国内约束",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "funding.supportType",
+          "title": "本次赴英旅游费用主要由谁承担？",
+          "isRequired": true,
+          "choices": [
+            { "value": "self", "text": "本人自费承担" },
+            { "value": "sponsor", "text": "由他人或第三方资助" },
+            { "value": "unknown", "text": "暂不确定" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "travel.hasUkContactOrHost",
+          "title": "是否有在英亲友提供住宿或邀请？",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是" },
+            { "value": "no", "text": "否（酒店/自行安排住宿）" }
+          ]
+        }
+      ]
+    }
+  ]
+}

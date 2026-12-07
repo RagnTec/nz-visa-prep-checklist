@@ -23,6 +23,10 @@ export const zhCNMessages: LocaleMessages = {
     au_home_affairs_visa: '澳大利亚内政事务部（Home Affairs）官方要求或指引',
     us_dos_visa: '美国国务院签证指引',
     us_ice_sevp: '美国 ICE / SEVP 学生与 SEVIS 指引',
+    ukvi_visa: '英国签证与移民局（UKVI）官方要求或指引',
+    jp_mofa_visa: '日本外务省（MOFA）及驻华使领馆官方要求或指引',
+    fr_france_visas: '法国签证中心 / France-Visas（申根主目的国）官方指引',
+    ie_irish_immigration: '爱尔兰移民局（ISD）官方要求或指引',
     product_guidance: '整理与核对建议'
   },
   reusedFact: {
@@ -56,13 +60,29 @@ export const zhCNMessages: LocaleMessages = {
     'ca-employer-specific-work-permit': '雇主特定工作许可',
     'au-visitor': '访客签证（600类）',
     'us-f1-student': 'F-1 学生签证',
-    'us-b-visitor': '美国旅游/访问签证'
+    'us-b-visitor': '美国旅游/访问签证',
+    'us-j1-exchange-visitor': 'J-1 交流访问签证',
+    'us-eb3-other-workers': 'EB-3 Other Workers (EW3)',
+    'uk-standard-visitor': '标准访客签证',
+    'uk-student': '学生签证',
+    'jp-short-term-tourism': '短期旅游签证',
+    'fr-schengen-short-stay': '法国申根短期旅游签证',
+    'ie-short-stay-tourist': '爱尔兰短期旅游签证',
+    'ie-long-stay-study': '爱尔兰长期学习签证',
+    'au-student-500': '澳大利亚学生签证（500类）',
+    'nz-partner-of-student-work': '学生配偶工作签证',
+    'nz-dependent-child-student': '学生受抚养子女学生签证',
+    'ca-post-graduation-work-permit': '毕业后工作许可（PGWP）'
   },
   jurisdiction: {
     nz: '新西兰',
     ca: '加拿大',
     au: '澳大利亚',
-    us: '美国'
+    us: '美国',
+    uk: '英国',
+    jp: '日本',
+    fr: '法国',
+    ie: '爱尔兰'
   },
   ui: {
     brandTitle: '签证助手 · VisaHelper',

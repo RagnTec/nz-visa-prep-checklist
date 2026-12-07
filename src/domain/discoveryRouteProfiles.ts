@@ -43,8 +43,39 @@ export const NZ_STUDENT_ROUTE_PROFILE: DiscoveryRouteProfile = {
   constraintPreferences: []
 };
 
+export const US_J1_ROUTE_PROFILE: DiscoveryRouteProfile = {
+  routeId: 'us-j1-exchange-visitor',
+  directGoals: ['exchange_training'],
+  secondaryGoals: ['study_degree'],
+  corePrerequisiteAssets: ['sponsor_invitation'],
+  usefulSupportingAssets: ['experience_foundation', 'school_offer'],
+  directPlanningContexts: [],
+  compatiblePlanningContexts: [
+    'short_term_experience',
+    'finish_stage_then_decide',
+    'keep_long_term_options',
+    'unclear'
+  ],
+  contextPreferences: ['family_accompanied'],
+  constraintPreferences: []
+};
+
+export const US_EB3_OTHER_WORKERS_ROUTE_PROFILE: DiscoveryRouteProfile = {
+  routeId: 'us-eb3-other-workers',
+  directGoals: ['work_career'],
+  secondaryGoals: [],
+  corePrerequisiteAssets: ['job_offer'],
+  usefulSupportingAssets: ['experience_foundation'],
+  directPlanningContexts: ['long_term_residence'],
+  compatiblePlanningContexts: ['keep_long_term_options', 'long_term_residence'],
+  contextPreferences: ['family_accompanied'],
+  constraintPreferences: ['avoid_long_wait', 'low_sponsor_dependency']
+};
+
 export const PILOT_ROUTE_PROFILES: readonly DiscoveryRouteProfile[] = [
-  NZ_STUDENT_ROUTE_PROFILE
+  NZ_STUDENT_ROUTE_PROFILE,
+  US_J1_ROUTE_PROFILE,
+  US_EB3_OTHER_WORKERS_ROUTE_PROFILE
 ];
 
 const profileMap: ReadonlyMap<string, DiscoveryRouteProfile> = new Map(

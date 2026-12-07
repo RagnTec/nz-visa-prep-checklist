@@ -1,0 +1,45 @@
+{
+  "title": "新西兰学生配偶工作签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope_and_relationship",
+      "title": "适用范围与支持签证关系",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为以新西兰学生签证持有人（或同步申请人的）配偶身份准备配偶工作签证？",
+          "description": "注：本工具仅为配偶本人独立申请准备材料，不从主申请人学签状态自动推断配偶工作签证资格或关系真实性。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，准备学生配偶工作签证（独立申请档案与清单）" },
+            { "value": "no", "text": "否（非学生配偶工签类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "supportingPartner.visaStatus",
+          "title": "支持方（学生）目前的学生签证或课程情况如何？",
+          "isRequired": true,
+          "choices": [
+            { "value": "holds_qualifying_visa", "text": "已持有新西兰学生签证（需核对课程级别是否符合配偶工签支持条件）" },
+            { "value": "applying_concurrently", "text": "正在同步准备或递交学生签证申请" },
+            { "value": "unknown", "text": "尚不确定支持方签证条件" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "relationship.livingTogetherEvidence",
+          "title": "双方目前的关系与共同居住证明准备情况？",
+          "isRequired": true,
+          "choices": [
+            { "value": "ready", "text": "已有结婚/民事结合或持续共同居住证明材料" },
+            { "value": "preparing_or_unsure", "text": "尚在整理或需进一步核对 INZ 共同居住要求" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,10 @@ export const enMessages: LocaleMessages = {
     au_home_affairs_visa: 'Australian Department of Home Affairs official guidance',
     us_dos_visa: 'U.S. Department of State visa guidance',
     us_ice_sevp: 'U.S. ICE / SEVP student and SEVIS guidance',
+    ukvi_visa: 'UK Visas and Immigration (UKVI) official guidance',
+    jp_mofa_visa: 'Ministry of Foreign Affairs of Japan (MOFA) official guidance',
+    fr_france_visas: 'France-Visas (Schengen main destination) official guidance',
+    ie_irish_immigration: 'Irish Immigration Service Delivery (ISD) official guidance',
     product_guidance: 'Organisation and review guidance'
   },
   reusedFact: {
@@ -56,13 +60,29 @@ export const enMessages: LocaleMessages = {
     'ca-employer-specific-work-permit': 'Employer-Specific Work Permit',
     'au-visitor': 'Visitor Visa (Subclass 600)',
     'us-f1-student': 'F-1 Student Visa',
-    'us-b-visitor': 'B-1/B-2 Visitor Visa'
+    'us-b-visitor': 'B-1/B-2 Visitor Visa',
+    'us-j1-exchange-visitor': 'J-1 Exchange Visitor Visa',
+    'us-eb3-other-workers': 'EB-3 Other Workers (EW3)',
+    'uk-standard-visitor': 'Standard Visitor Visa',
+    'uk-student': 'Student Visa',
+    'jp-short-term-tourism': 'Short-Term Tourism Visa',
+    'fr-schengen-short-stay': 'France Schengen Short-Stay Tourism Visa',
+    'ie-short-stay-tourist': 'Ireland Short-Stay Tourist Visa',
+    'ie-long-stay-study': 'Ireland Long-Stay Study Visa',
+    'au-student-500': 'Student Visa (Subclass 500)',
+    'nz-partner-of-student-work': 'Partner of a Student Work Visa',
+    'nz-dependent-child-student': 'Dependent Child Student Visa',
+    'ca-post-graduation-work-permit': 'Post-Graduation Work Permit (PGWP)'
   },
   jurisdiction: {
     nz: 'New Zealand',
     ca: 'Canada',
     au: 'Australia',
-    us: 'United States'
+    us: 'United States',
+    uk: 'United Kingdom',
+    jp: 'Japan',
+    fr: 'France',
+    ie: 'Ireland'
   },
   ui: {
     brandTitle: 'VisaHelper',

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "uk.visitor.identity.passport",
+    "category": "核心身份材料",
+    "title": "有效护照或旅行证件",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ukvi_visa",
+    "why": "申请英国 Standard Visitor 签证必须持有覆盖在英停留期间的有效护照或旅行证件。",
+    "steps": [
+      "核对护照有效期及空白签证页数量，准备个人信息页扫描件。"
+    ],
+    "sourceIds": ["ukvi.standard-visitor.apply"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "uk.visitor.funding.selfEvidence",
+    "category": "资金与行程支持",
+    "title": "个人资金与收入证明（按支持性材料指引整理）",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ukvi_visa",
+    "why": "自费申请人通常需提供可说明本人真实财务能力与资金来源的支持性材料。",
+    "steps": [
+      "整理近数月银行流水、存款或收入证明，并核对金额来源可解释性。"
+    ],
+    "sourceIds": ["ukvi.standard-visitor.documents"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "uk.visitor.funding.sponsorEvidence",
+    "category": "资金与行程支持",
+    "title": "资助人财务支持与关系说明",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ukvi_visa",
+    "why": "若由他人资助赴英费用，需整理资助人出资意愿、资金能力及与申请人关系的证明材料。",
+    "steps": [
+      "准备资助说明、资助人银行流水或收入证明以及双方关系证明。"
+    ],
+    "sourceIds": ["ukvi.standard-visitor.documents"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "uk.visitor.travel.hostInvitation",
+    "category": "资金与行程支持",
+    "title": "在英邀请人/住宿提供方信息与身份材料",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ukvi_visa",
+    "why": "若由在英亲友提供住宿或邀请，需整理邀请函及邀请人在英合法身份与住址信息。",
+    "steps": [
+      "请邀请人提供简明邀请说明、在英居留状态证明及住宿地址信息。"
+    ],
+    "sourceIds": ["ukvi.standard-visitor.documents"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "uk.visitor.supporting.tiesAndItinerary",
+    "category": "建议准备材料",
+    "title": "在职/在读证明与行程概要（建议准备）",
+    "requirementType": "recommended_supporting",
+    "evidenceLayer": "ukvi_visa",
+    "why": "UKVI 支持性材料指引列明工作、学业与居住地约束有助于说明按期离境意图。",
+    "steps": [
+      "整理在职证明/准假信或在校证明，以及大致赴英旅游行程与住宿安排。"
+    ],
+    "sourceIds": ["ukvi.standard-visitor.documents"],
+    "defaultIncluded": true
+  }
+]

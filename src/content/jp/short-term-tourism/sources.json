@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mofa.jp.china-visitors",
+    "title": "Visa for Chinese Citizens Visiting Japan",
+    "publisher": "Ministry of Foreign Affairs of Japan",
+    "url": "https://www.mofa.go.jp/j_info/visit/visa/topics/china.html",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "mofa.jp.evisa",
+    "title": "The JAPAN eVISA system (electronic visa)",
+    "publisher": "Ministry of Foreign Affairs of Japan",
+    "url": "https://www.mofa.go.jp/j_info/visit/visa/visaonline.html",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  }
+]

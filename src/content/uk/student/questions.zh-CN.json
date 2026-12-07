@@ -1,0 +1,47 @@
+{
+  "title": "英国学生签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与 CAS",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为持有英国认可担保院校 CAS 的境外成年高等教育申请人？",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，英国境外成年高等教育申请人且已有或待发 CAS" },
+            { "value": "no", "text": "否（未成年、英国境内续签或非 Student 类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "study.requiresAtasOrTb",
+          "title": "你的课程或常住地是否涉及 ATAS 学术技术审查或肺结核（TB）检测？",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes_tb", "text": "需办理肺结核（TB）检测" },
+            { "value": "yes_atas", "text": "需办理 ATAS 证书" },
+            { "value": "both", "text": "两者均需或均待核实" },
+            { "value": "no", "text": "均不涉及" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "funding.differentialEvidence",
+          "title": "是否适用 UKVI 差异化材料安排（Differential Evidence）？",
+          "description": "注：差异化材料安排仅涉及递交时是否默认上传部分资金/学历文件，不免除实质满足资金与资格要求及被抽查补件的义务。",
+          "isRequired": true,
+          "choices": [
+            { "value": "applicable", "text": "适用（仍需实质备妥资金与学历原件以备核验）" },
+            { "value": "not_applicable", "text": "不适用 / 需按常规要求准备全套资金证明" },
+            { "value": "unknown", "text": "不确定" }
+          ]
+        }
+      ]
+    }
+  ]
+}

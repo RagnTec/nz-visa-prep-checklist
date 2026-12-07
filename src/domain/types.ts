@@ -17,6 +17,10 @@ export type EvidenceLayer =
   | 'au_home_affairs_visa'
   | 'us_dos_visa'
   | 'us_ice_sevp'
+  | 'ukvi_visa'
+  | 'jp_mofa_visa'
+  | 'fr_france_visas'
+  | 'ie_irish_immigration'
   | 'product_guidance';
 
 export interface OfficialSource {

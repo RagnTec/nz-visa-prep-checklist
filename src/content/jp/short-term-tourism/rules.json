@@ -1,0 +1,13 @@
+[
+  {
+    "id": "jp.tourism.rule.channelAndAgencyCheck",
+    "when": {
+      "any": [
+        { "field": "jp.submissionChannel", "operator": "equals", "value": "accredited_agency" },
+        { "field": "jp.submissionChannel", "operator": "equals", "value": "evisa_via_agency_or_eligible" },
+        { "field": "jp.submissionChannel", "operator": "equals", "value": "unknown" }
+      ]
+    },
+    "addChecklistItems": ["jp.tourism.channel.verifyAgencyAndFinancial"]
+  }
+]

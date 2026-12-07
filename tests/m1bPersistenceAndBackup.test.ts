@@ -215,17 +215,17 @@ describe('M1-B persistence, validation and transactional backup', () => {
           makeWorkspace(
             'default',
             [{ personId: 'person-1', displayName: 'Synthetic Applicant' }],
-            [{ applicationId: 'app-uk', applicantPersonId: 'person-1', routeId: 'uk-standard-visitor' }]
+            [{ applicationId: 'app-unregistered', applicantPersonId: 'person-1', routeId: 'unregistered-future-route' }]
           )
         ],
-        projects: [makeProject({ id: 'app-uk', routeId: 'uk-standard-visitor' })],
+        projects: [makeProject({ id: 'app-unregistered', routeId: 'unregistered-future-route' })],
         personFactProfiles: []
       };
 
       const routeValidation = validateWorkspaceBackup(unregisteredRouteBackup);
       expect(routeValidation.ok).toBe(false);
       if (!routeValidation.ok) {
-        expect(routeValidation.unsupportedRouteIds).toEqual(['uk-standard-visitor']);
+        expect(routeValidation.unsupportedRouteIds).toEqual(['unregistered-future-route']);
       }
 
       const emptyImpact = calculateWorkspaceRestoreImpact(
@@ -242,6 +242,60 @@ describe('M1-B persistence, validation and transactional backup', () => {
       // Existing local data remains completely untouched
       const after = await readWorkspaceDatabaseSnapshot();
       expect(after.projects.map((p) => p.id)).toEqual(['existing-app']);
+    });
+
+    it('restores newly supported preparation routes while rejecting guide-only routes as preparation workspaces', async () => {
+      const guideOnlyBackup = {
+        format: WORKSPACE_BACKUP_FORMAT,
+        schemaVersion: WORKSPACE_BACKUP_SCHEMA_VERSION,
+        exportedAt: '2026-12-01T12:00:00.000Z',
+        workspaces: [
+          makeWorkspace(
+            'default',
+            [{ personId: 'person-1', displayName: 'Guide-Only Applicant' }],
+            [{ applicationId: 'app-j1', applicantPersonId: 'person-1', routeId: 'us-j1-exchange-visitor' }]
+          )
+        ],
+        projects: [makeProject({ id: 'app-j1', routeId: 'us-j1-exchange-visitor' })],
+        personFactProfiles: []
+      };
+
+      const guideOnlyValidation = validateWorkspaceBackup(guideOnlyBackup);
+      expect(guideOnlyValidation.ok).toBe(false);
+      if (!guideOnlyValidation.ok) {
+        expect(guideOnlyValidation.unsupportedRouteIds).toEqual(['us-j1-exchange-visitor']);
+      }
+
+      const supportedNewRouteBackup = {
+        format: WORKSPACE_BACKUP_FORMAT,
+        schemaVersion: WORKSPACE_BACKUP_SCHEMA_VERSION,
+        exportedAt: '2026-12-01T12:00:00.000Z',
+        workspaces: [
+          makeWorkspace(
+            'default',
+            [{ personId: 'person-2', displayName: 'UK Visitor Applicant' }],
+            [{ applicationId: 'app-uk', applicantPersonId: 'person-2', routeId: 'uk-standard-visitor' }]
+          )
+        ],
+        projects: [makeProject({ id: 'app-uk', routeId: 'uk-standard-visitor' })],
+        personFactProfiles: []
+      };
+
+      const supportedValidation = validateWorkspaceBackup(supportedNewRouteBackup);
+      expect(supportedValidation.ok).toBe(true);
+      if (!supportedValidation.ok) return;
+
+      const currentBefore = await readWorkspaceDatabaseSnapshot();
+      const confirmedImpact = calculateWorkspaceRestoreImpact(currentBefore, supportedValidation.snapshot);
+      await restoreWorkspaceBackup(supportedNewRouteBackup, {
+        confirmedReplace: true,
+        expectedImpact: confirmedImpact
+      });
+
+      const restored = await readWorkspaceDatabaseSnapshot();
+      expect(restored.projects.map((p) => ({ id: p.id, routeId: p.routeId }))).toEqual([
+        { id: 'app-uk', routeId: 'uk-standard-visitor' }
+      ]);
     });
 
     it('requires explicit replace confirmation, detects stale restore impact, and succeeds after renewed confirmation', async () => {

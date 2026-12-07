@@ -33,21 +33,33 @@ Live Demo:
 
 ### Current application routes
 
-The public workspace currently includes support for 11 visa routes across 4 jurisdictions:
+The public workspace currently includes **21 preparation routes across 8 jurisdictions** plus **2 guide-only routes**:
 
 - **New Zealand**
-  - Study: Fee Paying Student Visa
+  - Study: Fee Paying Student Visa, Dependent Child Student Visa
   - Visit: Visitor Visa
-  - Work: Accredited Employer Work Visa (AEWV), China Working Holiday Visa, Post Study Work Visa
+  - Work: Accredited Employer Work Visa (AEWV), China Working Holiday Visa, Post Study Work Visa, Partner of a Student Work Visa
 - **Canada**
   - Study: Study Permit
   - Visit: Visitor Visa
-  - Work: Employer-specific Work Permit
+  - Work: Employer-specific Work Permit, Post-Graduation Work Permit (PGWP)
 - **Australia**
+  - Study: Student visa (subclass 500)
   - Visit: Visitor visa (subclass 600)
 - **United States**
   - Study: F-1 Student Visa
   - Visit: Visitor Visa (B-2 / B1/B2)
+  - Guide-only: J-1 Exchange Visitor Visa, EB-3 Other Workers (EW3)
+- **United Kingdom**
+  - Study: Student Visa
+  - Visit: Standard Visitor Visa
+- **Japan**
+  - Visit: Short-Term Tourism Visa (mainland China single-entry)
+- **France (Schengen)**
+  - Visit: Schengen Short-Stay Tourism Visa
+- **Ireland**
+  - Study: Long-Stay Study Visa (D)
+  - Visit: Short-Stay Tourist Visa
 
 Each route owns its own questionnaire, checklist logic, rules, and official sources.
 
@@ -156,21 +168,33 @@ This project is licensed under the [MIT License](LICENSE). Third-party dependenc
 
 ### 当前支持路线
 
-公开工作区目前支持 4 个国家/地区的 11 条申请路线：
+公开工作区目前支持 **8 个国家/地区的 21 条申请准备路线** 以及 **2 条仅指南路线**：
 
 - **新西兰**
-  - 学习：自费学生签证（Fee Paying Student Visa）
+  - 学习：自费学生签证（Fee Paying Student Visa）、学生受抚养子女学生签证
   - 旅游 / 访问：访客签证（Visitor Visa）
-  - 工作：认可雇主工作签证（AEWV）、中国打工度假签证、毕业后工作签证
+  - 工作：认可雇主工作签证（AEWV）、中国打工度假签证、毕业后工作签证、学生配偶工作签证
 - **加拿大**
   - 学习：学习许可（Study Permit）
   - 旅游 / 访问：访客签证（Visitor Visa）
-  - 工作：雇主特定工作许可（Employer-specific Work Permit）
+  - 工作：雇主特定工作许可（Employer-specific Work Permit）、毕业后工作许可（PGWP）
 - **澳大利亚**
-  - 旅游 / 访问：访客签证（600类）
+  - 学习：学生签证（500 类）
+  - 旅游 / 访问：访客签证（600 类）
 - **美国**
   - 学习：F-1 学生签证
   - 旅游 / 访问：美国旅游/访问签证（B-2 / B1/B2）
+  - 仅指南：J-1 交流访问签证、EB-3 Other Workers (EW3)
+- **英国**
+  - 学习：学生签证（Student Visa）
+  - 旅游 / 访问：标准访客签证（Standard Visitor Visa）
+- **日本**
+  - 旅游 / 访问：短期旅游签证（中国大陆单次）
+- **法国（申根）**
+  - 旅游 / 访问：法国申根短期旅游签证
+- **爱尔兰**
+  - 学习：长期学习签证（D 类）
+  - 旅游 / 访问：短期旅游签证
 
 每条路线拥有独立的问卷配置、清单逻辑、判定规则与官方信息源。
 

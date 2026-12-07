@@ -49,6 +49,47 @@ import {
   US_B_VISITOR_ROUTE_ID,
   usBVisitorRoutePack
 } from './us/b-visitor';
+// E1 batch preparation route packs
+import {
+  UK_STANDARD_VISITOR_ROUTE_ID,
+  ukStandardVisitorRoutePack
+} from './uk/standard-visitor';
+import {
+  UK_STUDENT_ROUTE_ID,
+  ukStudentRoutePack
+} from './uk/student';
+import {
+  AU_STUDENT_500_ROUTE_ID,
+  auStudent500RoutePack
+} from './au/student-500';
+import {
+  CA_PGWP_ROUTE_ID,
+  caPgwpRoutePack
+} from './ca/post-graduation-work-permit';
+import {
+  JP_SHORT_TERM_TOURISM_ROUTE_ID,
+  jpShortTermTourismRoutePack
+} from './jp/short-term-tourism';
+import {
+  FR_SCHENGEN_SHORT_STAY_ROUTE_ID,
+  frSchengenShortStayRoutePack
+} from './fr/schengen-short-stay';
+import {
+  IE_SHORT_STAY_TOURIST_ROUTE_ID,
+  ieShortStayTouristRoutePack
+} from './ie/short-stay-tourist';
+import {
+  IE_LONG_STAY_STUDY_ROUTE_ID,
+  ieLongStayStudyRoutePack
+} from './ie/long-stay-study';
+import {
+  NZ_PARTNER_OF_STUDENT_WORK_ROUTE_ID,
+  nzPartnerOfStudentWorkRoutePack
+} from './nz/partner-of-student-work';
+import {
+  NZ_DEPENDENT_CHILD_STUDENT_ROUTE_ID,
+  nzDependentChildStudentRoutePack
+} from './nz/dependent-child-student';
 
 export const DEFAULT_ROUTE_ID = NZ_STUDENT_FEE_PAYING_ROUTE_ID;
 
@@ -63,7 +104,18 @@ const routeRegistry: ReadonlyMap<string, RoutePack> = new Map<string, RoutePack>
   [nzPostStudyWorkRoutePack.id, nzPostStudyWorkRoutePack],
   [caEmployerSpecificWorkPermitRoutePack.id, caEmployerSpecificWorkPermitRoutePack],
   [usF1StudentRoutePack.id, usF1StudentRoutePack],
-  [usBVisitorRoutePack.id, usBVisitorRoutePack]
+  [usBVisitorRoutePack.id, usBVisitorRoutePack],
+  // E1 batch preparation route packs
+  [ukStandardVisitorRoutePack.id, ukStandardVisitorRoutePack],
+  [ukStudentRoutePack.id, ukStudentRoutePack],
+  [auStudent500RoutePack.id, auStudent500RoutePack],
+  [caPgwpRoutePack.id, caPgwpRoutePack],
+  [jpShortTermTourismRoutePack.id, jpShortTermTourismRoutePack],
+  [frSchengenShortStayRoutePack.id, frSchengenShortStayRoutePack],
+  [ieShortStayTouristRoutePack.id, ieShortStayTouristRoutePack],
+  [ieLongStayStudyRoutePack.id, ieLongStayStudyRoutePack],
+  [nzPartnerOfStudentWorkRoutePack.id, nzPartnerOfStudentWorkRoutePack],
+  [nzDependentChildStudentRoutePack.id, nzDependentChildStudentRoutePack]
 ]);
 
 export function getRoutePack(routeId: string = DEFAULT_ROUTE_ID): RoutePack {
@@ -144,6 +196,47 @@ export const SUPPORTED_ROUTE_OPTIONS: readonly RouteOption[] = [
   projectRouteOption(
     usBVisitorRoutePack,
     '适用于在美国境外准备美国旅游/访问签证，用于旅游、度假、探亲访友或就医等临时访问目的的成年申请人'
+  ),
+  // E1 batch preparation routes
+  projectRouteOption(
+    ukStandardVisitorRoutePack,
+    '适用于在英国境外准备普通短期旅游访问（Standard Visitor）的成年申请人'
+  ),
+  projectRouteOption(
+    ukStudentRoutePack,
+    '适用于在英国境外持认可担保院校 CAS 申请英国高等教育 Student 签证的成年申请人'
+  ),
+  projectRouteOption(
+    auStudent500RoutePack,
+    '适用于在澳大利亚境外准备 Subclass 500 高等教育申请的成年申请人'
+  ),
+  projectRouteOption(
+    caPgwpRoutePack,
+    '适用于在加拿大境内首次申请毕业后工作许可（PGWP）的毕业生'
+  ),
+  projectRouteOption(
+    jpShortTermTourismRoutePack,
+    '适用于中国大陆常住、持中国普通护照的个人单次赴日旅游成年申请人'
+  ),
+  projectRouteOption(
+    frSchengenShortStayRoutePack,
+    '适用于在中国大陆递交、以法国本土为唯一或主要目的地的成年旅游申请人'
+  ),
+  projectRouteOption(
+    ieShortStayTouristRoutePack,
+    '适用于需提前办理爱尔兰短期普通旅游签证的成年申请人'
+  ),
+  projectRouteOption(
+    ieLongStayStudyRoutePack,
+    '适用于需提前办理爱尔兰长期高等教育学习签证的成年申请人（含待核验细则提醒）'
+  ),
+  projectRouteOption(
+    nzPartnerOfStudentWorkRoutePack,
+    '适用于新西兰学生签证持有人（或同步申请人的）配偶独立准备配偶工作签证材料'
+  ),
+  projectRouteOption(
+    nzDependentChildStudentRoutePack,
+    '由父母或法定监护人为受抚养未成年子女独立准备的新西兰受抚养子女学生签证清单'
   )
 ];
 
@@ -245,8 +338,39 @@ export {
   US_F1_STUDENT_ROUTE_ID,
   usF1StudentRoutePack,
   US_B_VISITOR_ROUTE_ID,
-  usBVisitorRoutePack
+  usBVisitorRoutePack,
+  // E1 batch route exports
+  UK_STANDARD_VISITOR_ROUTE_ID,
+  ukStandardVisitorRoutePack,
+  UK_STUDENT_ROUTE_ID,
+  ukStudentRoutePack,
+  AU_STUDENT_500_ROUTE_ID,
+  auStudent500RoutePack,
+  CA_PGWP_ROUTE_ID,
+  caPgwpRoutePack,
+  JP_SHORT_TERM_TOURISM_ROUTE_ID,
+  jpShortTermTourismRoutePack,
+  FR_SCHENGEN_SHORT_STAY_ROUTE_ID,
+  frSchengenShortStayRoutePack,
+  IE_SHORT_STAY_TOURIST_ROUTE_ID,
+  ieShortStayTouristRoutePack,
+  IE_LONG_STAY_STUDY_ROUTE_ID,
+  ieLongStayStudyRoutePack,
+  NZ_PARTNER_OF_STUDENT_WORK_ROUTE_ID,
+  nzPartnerOfStudentWorkRoutePack,
+  NZ_DEPENDENT_CHILD_STUDENT_ROUTE_ID,
+  nzDependentChildStudentRoutePack
 };
+
+export {
+  US_J1_EXCHANGE_VISITOR_ROUTE_ID,
+  usJ1ExchangeVisitorGuide
+} from './us/j1-exchange-visitor/guide';
+
+export {
+  US_EB3_OTHER_WORKERS_ROUTE_ID,
+  usEb3OtherWorkersGuide
+} from './us/eb3-other-workers/guide';
 
 export {
   nzStudentFeePayingGuide

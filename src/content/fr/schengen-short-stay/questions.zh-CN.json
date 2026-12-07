@@ -1,0 +1,35 @@
+{
+  "title": "法国申根短期旅游签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与主目的国确认",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为在中国大陆递交、以法国本土为唯一或主要目的地的成年旅游申请人？",
+          "description": "当前仅覆盖申根短期旅游（不含法国海外省/海外领地 DROM-CTOM），且法国递交流程不代表全部申根国通用要求。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，中国大陆递交且法国本土为唯一或主要申根目的地" },
+            { "value": "no", "text": "否（主要目的地为其他申根国、含海外领地或非旅游目的）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "fr.accommodationType",
+          "title": "在法国期间的主要住宿安排是什么？",
+          "isRequired": true,
+          "choices": [
+            { "value": "hotel", "text": "酒店 / 商业住宿预订" },
+            { "value": "private_host", "text": "亲友私人接待（需核对市政厅接待证明 Attestation d'accueil）" },
+            { "value": "unknown", "text": "暂未确定" }
+          ]
+        }
+      ]
+    }
+  ]
+}

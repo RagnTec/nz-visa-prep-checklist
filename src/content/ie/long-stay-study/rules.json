@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ie.study.rule.sponsorFunding",
+    "when": { "field": "ie.studyFundingSource", "operator": "equals", "value": "sponsor" },
+    "addChecklistItems": ["ie.study.funding.sponsorDocuments"]
+  }
+]

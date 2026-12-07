@@ -1,0 +1,7 @@
+[
+  {
+    "id": "au.student500.rule.checkEvidentiaryTool",
+    "when": { "field": "au.checkedEvidentiaryTool", "operator": "equals", "value": "no" },
+    "addChecklistItems": ["au.student500.tool.documentChecklistCheck"]
+  }
+]

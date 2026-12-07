@@ -1,0 +1,22 @@
+[
+  {
+    "id": "uk.student.rule.tb",
+    "when": {
+      "any": [
+        { "field": "study.requiresAtasOrTb", "operator": "equals", "value": "yes_tb" },
+        { "field": "study.requiresAtasOrTb", "operator": "equals", "value": "both" }
+      ]
+    },
+    "addChecklistItems": ["uk.student.health.tbTest"]
+  },
+  {
+    "id": "uk.student.rule.atas",
+    "when": {
+      "any": [
+        { "field": "study.requiresAtasOrTb", "operator": "equals", "value": "yes_atas" },
+        { "field": "study.requiresAtasOrTb", "operator": "equals", "value": "both" }
+      ]
+    },
+    "addChecklistItems": ["uk.student.academic.atasCertificate"]
+  }
+]

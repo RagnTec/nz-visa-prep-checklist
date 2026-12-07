@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ukvi.student.overview",
+    "title": "Student visa",
+    "publisher": "UK Visas and Immigration",
+    "url": "https://www.gov.uk/student-visa",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "ukvi.student.documents",
+    "title": "Student visa: Documents you must provide",
+    "publisher": "UK Visas and Immigration",
+    "url": "https://www.gov.uk/student-visa/documents-you-must-provide",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "ukvi.student.money",
+    "title": "Student visa: Money you need",
+    "publisher": "UK Visas and Immigration",
+    "url": "https://www.gov.uk/student-visa/money",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "ukvi.student.appendix",
+    "title": "Immigration Rules Appendix Student",
+    "publisher": "UK Visas and Immigration",
+    "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  }
+]

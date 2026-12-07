@@ -90,9 +90,9 @@ function buildEntryFromOption(
       : (guide?.title ?? formatRouteDisplayName(option.routeId, locale));
 
   const shortDescription =
-    guide?.snapshot?.oneLineExplanation ??
-    guide?.quickOverview.whatItIs ??
-    option.description;
+    locale === 'en'
+      ? (pack.descriptionEn ?? guide?.snapshot?.oneLineExplanation ?? guide?.quickOverview.whatItIs ?? option.description)
+      : (guide?.snapshot?.oneLineExplanation ?? guide?.quickOverview.whatItIs ?? option.description);
 
   const primaryPurposeLabel =
     locale === 'en'
@@ -103,8 +103,7 @@ function buildEntryFromOption(
 
   const coreDependency =
     guide?.snapshot?.keyDependencies?.[0] ??
-    guide?.snapshot?.corePrerequisites?.[0] ??
-    pack.authorityName;
+    guide?.snapshot?.corePrerequisites?.[0];
 
   const keyConsiderations =
     guide?.snapshot?.earlyMajorConstraints ??
@@ -156,8 +155,7 @@ function buildEntryFromGuideOnly(
             formatRouteCategoryLabel(routeCategory, locale)),
     coreDependency:
       guide.snapshot?.keyDependencies?.[0] ??
-      guide.snapshot?.corePrerequisites?.[0] ??
-      guide.sources[0]?.authority,
+      guide.snapshot?.corePrerequisites?.[0],
     keyConsiderations:
       guide.snapshot?.earlyMajorConstraints ??
       guide.quickOverview.importantConstraints,

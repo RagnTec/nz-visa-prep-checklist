@@ -1,0 +1,46 @@
+{
+  "title": "新西兰学生受抚养子女学生签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope_and_roles",
+      "title": "申请人、代填人及监护关系区分",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "本申请的申请人是否为受抚养未成年子女，且由父母或法定监护人代为准备材料？",
+          "description": "注意区分「未成年子女申请人」与「父母/法定监护人代填人」，请勿将代填的成年人登记为本申请的申请人。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，申请人为受抚养子女，由父母或法定监护人代为整理" },
+            { "value": "no", "text": "否（非受抚养子女学生签证或无代填授权）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "supportingParent.visaContext",
+          "title": "支持方父母的新西兰签证/申请状态如何？",
+          "description": "注：父母持有学生签证本身并不自动意味着符合受抚养子女支持条件，须结合具体签证与课程类别核对。",
+          "isRequired": true,
+          "choices": [
+            { "value": "student_or_work_check", "text": "父母持学生签证或同步申请（需核对是否满足带子女支持条件）" },
+            { "value": "unknown", "text": "尚不确定支持方签证支持条件" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "custody.parentalArrangement",
+          "title": "未成年子女赴新就读的父母同意与监护安排情况？",
+          "isRequired": true,
+          "choices": [
+            { "value": "both_parents_accompanying", "text": "父母双方随行或共同支持" },
+            { "value": "one_parent_or_sole_custody", "text": "仅一方随行或涉及单独监护权/另一方同意书" },
+            { "value": "unknown", "text": "尚不确定需核对监护/同意文件" }
+          ]
+        }
+      ]
+    }
+  ]
+}

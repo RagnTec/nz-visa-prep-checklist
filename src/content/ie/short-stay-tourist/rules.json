@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ie.tourist.rule.selfFunding",
+    "when": { "field": "ie.fundingType", "operator": "equals", "value": "self" },
+    "addChecklistItems": ["ie.tourist.funding.selfStatements"]
+  },
+  {
+    "id": "ie.tourist.rule.sponsorFunding",
+    "when": { "field": "ie.fundingType", "operator": "equals", "value": "sponsor" },
+    "addChecklistItems": ["ie.tourist.funding.sponsorDocuments"]
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ie.tourist.identity.passportAndAvats",
+    "category": "核心身份与在线申请",
+    "title": "有效护照及 AVATS 在线申请摘要表",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "爱尔兰短期旅游签证需通过官方 AVATS 系统在线填写并打印签字摘要表，连同有效护照一并按指定递交地点提交。",
+    "steps": [
+      "确认护照有效期，完成 AVATS 在线填表后打印并签署申请摘要表。"
+    ],
+    "sourceIds": ["ie.isd.short-stay-policy", "ie.isd.visit-faq"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ie.tourist.funding.selfStatements",
+    "category": "资金与回国约束材料",
+    "title": "本人近期银行流水与在职/在读约束证明",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "自费旅游申请人需准备个人资金流水及工作/学业约束材料，用于说明旅费负担能力与按期离开爱尔兰意图。",
+    "steps": [
+      "整理近数月个人银行对账单及在职证明/准假信或在校证明。"
+    ],
+    "sourceIds": ["ie.isd.short-stay-policy"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "ie.tourist.funding.sponsorDocuments",
+    "category": "资金与回国约束材料",
+    "title": "担保人资金支持说明与财务凭证",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "由他人承担费用的申请人须整理担保人资助声明、资金流水及双方关系说明。",
+    "steps": [
+      "准备担保人签字资助信、近期银行流水及双方关系证明。"
+    ],
+    "sourceIds": ["ie.isd.short-stay-policy"],
+    "defaultIncluded": false
+  }
+]

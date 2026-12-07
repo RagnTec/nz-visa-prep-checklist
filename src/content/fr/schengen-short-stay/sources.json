@@ -1,0 +1,20 @@
+[
+  {
+    "id": "france-visas.tourism",
+    "title": "France-Visas: Tourism and private stay",
+    "publisher": "France-Visas (Ministère de l'Intérieur / MEAE)",
+    "url": "https://france-visas.gouv.fr/en/tourisme-et-sejour-prive",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "france-visas.china",
+    "title": "France-Visas: Applying from China",
+    "publisher": "France-Visas",
+    "url": "https://france-visas.gouv.fr/en/chine",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  }
+]

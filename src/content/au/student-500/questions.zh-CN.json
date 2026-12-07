@@ -1,0 +1,34 @@
+{
+  "title": "澳大利亚学生签证（500类）材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与官方工具核对",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为在澳大利亚境外申请高等教育 Student visa (subclass 500) 的成年申请人？",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，澳大利亚境外成年高等教育申请人" },
+            { "value": "no", "text": "否（未成年、境内申请或监护人类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "au.checkedEvidentiaryTool",
+          "title": "你是否已按教育机构与护照国籍查询官方 Document Checklist Tool？",
+          "description": "澳大利亚 500 学生签对语言与资金文件的提交要求随院校与护照组合动态变化，需以官方工具结果为准。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "已查询并确认所需材料" },
+            { "value": "no", "text": "尚未查询" }
+          ]
+        }
+      ]
+    }
+  ]
+}

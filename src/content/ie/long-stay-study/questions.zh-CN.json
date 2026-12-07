@@ -1,0 +1,35 @@
+{
+  "title": "爱尔兰长期学习签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与独立签证体系确认",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为需提前办理爱尔兰长期学习（Long-Stay Study D）签证的成年高等教育申请人？",
+          "description": "爱尔兰签证独立于英国与申根体系。本清单仅覆盖基本材料组织与待核验官方来源提醒，详细资金门槛与保险细则须以 ISD 原文为准。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，需申请爱尔兰长期高等教育学习签证" },
+            { "value": "no", "text": "否（短期学习、免签或非高等教育类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "ie.studyFundingSource",
+          "title": "本次赴爱尔兰留学的资金来源安排？",
+          "isRequired": true,
+          "choices": [
+            { "value": "self", "text": "本人资金承担" },
+            { "value": "sponsor", "text": "父母或他人担保资助" },
+            { "value": "unknown", "text": "暂不确定" }
+          ]
+        }
+      ]
+    }
+  ]
+}

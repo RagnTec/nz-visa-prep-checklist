@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nz.depChild.rule.custodyConsent",
+    "when": {
+      "any": [
+        { "field": "custody.parentalArrangement", "operator": "equals", "value": "one_parent_or_sole_custody" },
+        { "field": "custody.parentalArrangement", "operator": "equals", "value": "unknown" }
+      ]
+    },
+    "addChecklistItems": ["nz.depChild.custody.parentalConsent"]
+  }
+]

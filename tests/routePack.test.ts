@@ -154,7 +154,7 @@ describe('RoutePack and Registry Architecture', () => {
   });
 
   it('exposes all supported route options in the expected order', () => {
-    expect(SUPPORTED_ROUTE_OPTIONS).toHaveLength(11);
+    expect(SUPPORTED_ROUTE_OPTIONS).toHaveLength(21);
     expect(SUPPORTED_ROUTE_OPTIONS.map((o) => o.routeId)).toEqual([
       'nz-student-fee-paying',
       'nz-visitor',
@@ -166,8 +166,21 @@ describe('RoutePack and Registry Architecture', () => {
       'nz-post-study-work',
       'ca-employer-specific-work-permit',
       'us-f1-student',
-      'us-b-visitor'
+      'us-b-visitor',
+      'uk-standard-visitor',
+      'uk-student',
+      'au-student-500',
+      'ca-post-graduation-work-permit',
+      'jp-short-term-tourism',
+      'fr-schengen-short-stay',
+      'ie-short-stay-tourist',
+      'ie-long-stay-study',
+      'nz-partner-of-student-work',
+      'nz-dependent-child-student'
     ]);
+    // Public guide-only routes remain excluded from preparation route options
+    expect(SUPPORTED_ROUTE_OPTIONS.map((o) => o.routeId)).not.toContain('us-j1-exchange-visitor');
+    expect(SUPPORTED_ROUTE_OPTIONS.map((o) => o.routeId)).not.toContain('us-eb3-other-workers');
     expect(SUPPORTED_ROUTE_OPTIONS[0].label).toBe('新西兰 · 学生签证');
     expect(SUPPORTED_ROUTE_OPTIONS[0].eyebrow).toBe('Fee Paying Student Visa');
     expect(SUPPORTED_ROUTE_OPTIONS[1].label).toBe('新西兰 · 旅游/访问签证');
@@ -190,6 +203,26 @@ describe('RoutePack and Registry Architecture', () => {
     expect(SUPPORTED_ROUTE_OPTIONS[9].eyebrow).toBe('F-1 Student Visa');
     expect(SUPPORTED_ROUTE_OPTIONS[10].label).toBe('美国 · 旅游/访问签证');
     expect(SUPPORTED_ROUTE_OPTIONS[10].eyebrow).toBe('Visitor Visa (B-2 / B1/B2)');
+    expect(SUPPORTED_ROUTE_OPTIONS[11].label).toBe('英国 · 旅游/访问签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[11].eyebrow).toBe('Standard Visitor Visa');
+    expect(SUPPORTED_ROUTE_OPTIONS[12].label).toBe('英国 · 学生签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[12].eyebrow).toBe('Student Visa');
+    expect(SUPPORTED_ROUTE_OPTIONS[13].label).toBe('澳大利亚 · 学生签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[13].eyebrow).toBe('Student visa (subclass 500)');
+    expect(SUPPORTED_ROUTE_OPTIONS[14].label).toBe('加拿大 · 工作签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[14].eyebrow).toBe('Post-Graduation Work Permit (PGWP)');
+    expect(SUPPORTED_ROUTE_OPTIONS[15].label).toBe('日本 · 旅游/访问签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[15].eyebrow).toBe('Temporary Visitor (Single-Entry Tourism)');
+    expect(SUPPORTED_ROUTE_OPTIONS[16].label).toBe('法国 · 旅游/访问签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[16].eyebrow).toBe('Schengen Short-Stay Visa (France)');
+    expect(SUPPORTED_ROUTE_OPTIONS[17].label).toBe('爱尔兰 · 旅游/访问签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[17].eyebrow).toBe('Short Stay Tourist Visa');
+    expect(SUPPORTED_ROUTE_OPTIONS[18].label).toBe('爱尔兰 · 学生签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[18].eyebrow).toBe('Long Stay Study Visa (D)');
+    expect(SUPPORTED_ROUTE_OPTIONS[19].label).toBe('新西兰 · 工作签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[19].eyebrow).toBe('Partner of a Student Work Visa');
+    expect(SUPPORTED_ROUTE_OPTIONS[20].label).toBe('新西兰 · 学生签证');
+    expect(SUPPORTED_ROUTE_OPTIONS[20].eyebrow).toBe('Dependent Child Student Visa');
   });
 
   it('fails safely with clear error on unknown route ID', () => {
@@ -345,6 +378,11 @@ describe('RoutePack and Registry Architecture', () => {
 
     it('ensures every registered RoutePack has a valid routeCategory of study, visit, or work', () => {
       const allowedCategories: readonly RouteCategory[] = ['study', 'visit', 'work'];
+      for (const option of SUPPORTED_ROUTE_OPTIONS) {
+        const pack = getRoutePack(option.routeId);
+        expect(pack.routeCategory).toBeDefined();
+        expect(allowedCategories).toContain(pack.routeCategory);
+      }
       for (const pack of allRegisteredPacks) {
         expect(pack.routeCategory).toBeDefined();
         expect(allowedCategories).toContain(pack.routeCategory);
@@ -359,17 +397,29 @@ describe('RoutePack and Registry Architecture', () => {
       expect(jurisdictionLabels.ca).toBe('加拿大');
       expect(jurisdictionLabels.au).toBe('澳大利亚');
       expect(jurisdictionLabels.us).toBe('美国');
+      expect(jurisdictionLabels.uk).toBe('英国');
+      expect(jurisdictionLabels.jp).toBe('日本');
+      expect(jurisdictionLabels.fr).toBe('法国');
+      expect(jurisdictionLabels.ie).toBe('爱尔兰');
     });
 
-    it('formats all ten current routes into expected primary display labels', () => {
+    it('formats all supported jurisdiction and category combinations into expected primary display labels', () => {
       expect(formatRoutePrimaryLabel('nz', 'study')).toBe('新西兰 · 学生签证');
       expect(formatRoutePrimaryLabel('nz', 'visit')).toBe('新西兰 · 旅游/访问签证');
       expect(formatRoutePrimaryLabel('nz', 'work')).toBe('新西兰 · 工作签证');
       expect(formatRoutePrimaryLabel('ca', 'study')).toBe('加拿大 · 学生签证');
       expect(formatRoutePrimaryLabel('ca', 'visit')).toBe('加拿大 · 旅游/访问签证');
       expect(formatRoutePrimaryLabel('ca', 'work')).toBe('加拿大 · 工作签证');
+      expect(formatRoutePrimaryLabel('au', 'study')).toBe('澳大利亚 · 学生签证');
       expect(formatRoutePrimaryLabel('au', 'visit')).toBe('澳大利亚 · 旅游/访问签证');
       expect(formatRoutePrimaryLabel('us', 'study')).toBe('美国 · 学生签证');
+      expect(formatRoutePrimaryLabel('us', 'visit')).toBe('美国 · 旅游/访问签证');
+      expect(formatRoutePrimaryLabel('uk', 'visit')).toBe('英国 · 旅游/访问签证');
+      expect(formatRoutePrimaryLabel('uk', 'study')).toBe('英国 · 学生签证');
+      expect(formatRoutePrimaryLabel('jp', 'visit')).toBe('日本 · 旅游/访问签证');
+      expect(formatRoutePrimaryLabel('fr', 'visit')).toBe('法国 · 旅游/访问签证');
+      expect(formatRoutePrimaryLabel('ie', 'visit')).toBe('爱尔兰 · 旅游/访问签证');
+      expect(formatRoutePrimaryLabel('ie', 'study')).toBe('爱尔兰 · 学生签证');
     });
 
     it('verifies NZ AEWV displays primary "新西兰 · 工作签证" while retaining "Accredited Employer Work Visa" as secondary official identity', () => {
@@ -438,9 +488,9 @@ describe('RoutePack and Registry Architecture', () => {
 
     it('verifies all visit routes display "<国家> · 旅游/访问签证"', () => {
       const visitOptions = SUPPORTED_ROUTE_OPTIONS.filter((o) => o.routeCategory === 'visit');
-      expect(visitOptions).toHaveLength(4);
+      expect(visitOptions).toHaveLength(8);
       for (const option of visitOptions) {
-        expect(option.label).toMatch(/^(新西兰|加拿大|澳大利亚|美国) · 旅游\/访问签证$/);
+        expect(option.label).toMatch(/^(新西兰|加拿大|澳大利亚|美国|英国|日本|法国|爱尔兰) · 旅游\/访问签证$/);
       }
     });
 

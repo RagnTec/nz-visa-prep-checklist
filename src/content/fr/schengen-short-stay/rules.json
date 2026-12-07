@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fr.schengen.rule.privateHost",
+    "when": { "field": "fr.accommodationType", "operator": "equals", "value": "private_host" },
+    "addChecklistItems": ["fr.schengen.accommodation.privateHost"]
+  },
+  {
+    "id": "fr.schengen.rule.hotel",
+    "when": { "field": "fr.accommodationType", "operator": "equals", "value": "hotel" },
+    "addChecklistItems": ["fr.schengen.accommodation.hotelBookings"]
+  }
+]

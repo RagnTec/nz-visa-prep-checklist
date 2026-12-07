@@ -5,7 +5,14 @@ import {
 import {
   nzStudentFeePayingGuide
 } from '../content/nz/student-fee-paying/guide';
-
+import {
+  US_J1_EXCHANGE_VISITOR_ROUTE_ID,
+  usJ1ExchangeVisitorGuide
+} from '../content/us/j1-exchange-visitor/guide';
+import {
+  US_EB3_OTHER_WORKERS_ROUTE_ID,
+  usEb3OtherWorkersGuide
+} from '../content/us/eb3-other-workers/guide';
 
 export const NZ_STUDENT_FEE_PAYING_MATURITY: RouteMaturity = {
   guideStatus: 'draft',
@@ -13,7 +20,9 @@ export const NZ_STUDENT_FEE_PAYING_MATURITY: RouteMaturity = {
 };
 
 const guideRegistry: ReadonlyMap<string, VisaGuide> = new Map<string, VisaGuide>([
-  [NZ_STUDENT_FEE_PAYING_ROUTE_ID, nzStudentFeePayingGuide]
+  [NZ_STUDENT_FEE_PAYING_ROUTE_ID, nzStudentFeePayingGuide],
+  [US_J1_EXCHANGE_VISITOR_ROUTE_ID, usJ1ExchangeVisitorGuide],
+  [US_EB3_OTHER_WORKERS_ROUTE_ID, usEb3OtherWorkersGuide]
 ]);
 
 export function getVisaGuide(routeId: string): VisaGuide | undefined {

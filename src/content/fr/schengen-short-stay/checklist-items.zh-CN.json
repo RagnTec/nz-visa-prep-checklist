@@ -1,0 +1,54 @@
+[
+  {
+    "id": "fr.schengen.identity.passportAndForm",
+    "category": "核心身份与在线表格",
+    "title": "有效护照、照片及 France-Visas 在线申请表",
+    "requirementType": "usually_required",
+    "evidenceLayer": "fr_france_visas",
+    "why": "在中国大陆申请法国申根短期旅游签证须先在 France-Visas 完成在线填表并生成清单，随后向指定签证中心（TLScontact）预约递交指纹与材料。",
+    "steps": [
+      "核对护照有效期及空白页，完成 France-Visas 在线填表并保存回执与个人专属材料清单。"
+    ],
+    "sourceIds": ["france-visas.tourism", "france-visas.china"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "fr.schengen.travel.insuranceAndTransport",
+    "category": "行程与医疗保险",
+    "title": "申根医疗保险与交通行程安排",
+    "requirementType": "usually_required",
+    "evidenceLayer": "fr_france_visas",
+    "why": "申根短期旅游申请通常须提供覆盖整个申根停留期的旅行医疗保险及往返交通/行程安排。",
+    "steps": [
+      "准备符合申根区保额与保障范围要求的旅行医疗保险单及行程概要。"
+    ],
+    "sourceIds": ["france-visas.tourism"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "fr.schengen.accommodation.privateHost",
+    "category": "按情况准备材料",
+    "title": "法国亲友私人接待证明（Attestation d'accueil）核对",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "fr_france_visas",
+    "why": "若居住在法国亲友住所，通常需由接待方在当地市政厅（Mairie）办理正式接待证明原件。",
+    "steps": [
+      "确认接待人是否已向当地市政厅申请并寄送 Attestation d'accueil 原件。"
+    ],
+    "sourceIds": ["france-visas.tourism"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "fr.schengen.accommodation.hotelBookings",
+    "category": "按情况准备材料",
+    "title": "覆盖全程的酒店住宿预订凭证",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "fr_france_visas",
+    "why": "自行安排商业住宿的申请人需整理覆盖在申根区停留期间的住宿预订记录。",
+    "steps": [
+      "汇总与行程日期一致的酒店预订确认单。"
+    ],
+    "sourceIds": ["france-visas.tourism"],
+    "defaultIncluded": false
+  }
+]

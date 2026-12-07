@@ -1,0 +1,20 @@
+[
+  {
+    "id": "inz.dependent-child-student",
+    "title": "Dependent Child Student Visa",
+    "publisher": "Immigration New Zealand",
+    "url": "https://www.immigration.govt.nz/visas/dependent-child-student-visa/",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "inz.bringing-family-student",
+    "title": "Bringing family on a student visa",
+    "publisher": "Immigration New Zealand",
+    "url": "https://www.immigration.govt.nz/process-to-apply/once-you-have-a-visa/bringing-family-to-new-zealand/bringing-family-on-a-student-visa/",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "title": "加拿大毕业后工作许可（PGWP）材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与适用政策日期",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为在加拿大境内首次申请 PGWP 的毕业生？",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，加拿大境内首次申请 PGWP" },
+            { "value": "no", "text": "否（境外申请、续签或非 PGWP 类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "pgwp.policyRuleCheck",
+          "title": "你的毕业课程是否涉及语言成绩或特定专业领域（Field of Study）附加要求？",
+          "description": "IRCC 按学习许可首次申请日期、院校与学历层次适用不同语言及专业领域要求，请核对适用日期。",
+          "isRequired": true,
+          "choices": [
+            { "value": "language_only", "text": "仅需核对语言成绩要求" },
+            { "value": "language_and_field", "text": "需同时核对语言成绩与特定专业领域要求" },
+            { "value": "unknown", "text": "不确定 / 需按递交日期核对 IRCC 原文" }
+          ]
+        }
+      ]
+    }
+  ]
+}

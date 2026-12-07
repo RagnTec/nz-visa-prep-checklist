@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nz.partnerWork.rule.concurrent",
+    "when": {
+      "any": [
+        { "field": "supportingPartner.visaStatus", "operator": "equals", "value": "applying_concurrently" },
+        { "field": "supportingPartner.visaStatus", "operator": "equals", "value": "unknown" }
+      ]
+    },
+    "addChecklistItems": ["nz.partnerWork.supporting.concurrentNotice"]
+  }
+]

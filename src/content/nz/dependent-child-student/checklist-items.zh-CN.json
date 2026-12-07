@@ -1,0 +1,41 @@
+[
+  {
+    "id": "nz.depChild.identity.childPassportAndBirth",
+    "category": "未成年申请人身份与亲属关系",
+    "title": "未成年子女有效护照、照片及出生/亲属关系证明",
+    "requirementType": "usually_required",
+    "evidenceLayer": "inz_visa",
+    "why": "受抚养子女学生签证以子女本人为申请人（父母/监护人为代填人），须提供子女本人有效护照及经认证的亲子/法定监护关系证明。",
+    "steps": [
+      "确认工作区中本申请归属于未成年子女本人档案，并准备子女护照、照片及出生医学证明/亲属关系公证。"
+    ],
+    "sourceIds": ["inz.dependent-child-student"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "nz.depChild.supporting.parentVisaCondition",
+    "category": "支持方父母签证条件核对",
+    "title": "核对父母签证类别及支持受抚养子女的法定条件",
+    "requirementType": "usually_required",
+    "evidenceLayer": "inz_visa",
+    "why": "不得仅因父母持有学生签证而直接推定子女具备受抚养学生签资格，须按 INZ 最新指引核对父母签证类别、课程级别及经济担保条件。",
+    "steps": [
+      "准备支持方父母的签证/Offer 材料与家庭生活费资金证明，对照 INZ 官方页面核实子女免国际学费或受抚养资格条件。"
+    ],
+    "sourceIds": ["inz.dependent-child-student", "inz.bringing-family-student"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "nz.depChild.custody.parentalConsent",
+    "category": "监护权与另一方父母同意材料",
+    "title": "非随行方父母同意书或单独监护权法律文件核对",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "inz_visa",
+    "why": "当未成年申请人仅由父母一方陪同或涉及监护权安排时，INZ 通常要求核验另一方父母的书面同意及身份证件，或具有法律效力的单独监护权证明。",
+    "steps": [
+      "如仅一方随行，提前核对另一方父母同意子女赴新的声明、签字证件副本或法律监护权文件（本工具不判断监护权法律效力）。"
+    ],
+    "sourceIds": ["inz.dependent-child-student"],
+    "defaultIncluded": false
+  }
+]

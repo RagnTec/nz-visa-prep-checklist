@@ -1,0 +1,20 @@
+[
+  {
+    "id": "au.student500.overview",
+    "title": "Student visa (subclass 500)",
+    "publisher": "Department of Home Affairs",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  },
+  {
+    "id": "au.student500.docTool",
+    "title": "Document Checklist Tool (Student 500)",
+    "publisher": "Department of Home Affairs",
+    "url": "https://immi.homeaffairs.gov.au/visas/web-evidentiary-tool",
+    "checkedAt": "2026-12-07",
+    "recordedAt": "2026-12-07",
+    "reviewStatus": "needs_review"
+  }
+]

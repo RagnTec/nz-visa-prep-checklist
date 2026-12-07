@@ -24,12 +24,20 @@ export type EvaluateQuestionEffects = (
 
 export type RouteCategory = 'study' | 'visit' | 'work';
 
+export interface RouteApplicationContext {
+  readonly applicationLocation?: string;
+  readonly submissionChannel?: string;
+  readonly issuanceFormat?: string;
+  readonly consularJurisdictionNote?: string;
+}
+
 export interface RoutePack {
   readonly id: string;
   readonly jurisdiction: string;
   readonly routeCategory: RouteCategory;
   readonly title: string;
   readonly description?: string;
+  readonly descriptionEn?: string;
   readonly authorityName?: string;
   readonly disclaimerFooter?: string;
   readonly eyebrow?: string;
@@ -45,6 +53,7 @@ export interface RoutePack {
   readonly generationTasks?: readonly GenerationTaskDefinition[];
   readonly promptTemplates?: readonly PromptTemplateDefinition[];
   readonly maturity?: RouteMaturity;
+  readonly applicationContext?: RouteApplicationContext;
   readonly sourceReviewPolicy?: SourceReviewPolicy;
   readonly evidenceModuleIds?: readonly EvidenceModuleId[];
   readonly contentTranslations?: Readonly<Record<string, string>>;

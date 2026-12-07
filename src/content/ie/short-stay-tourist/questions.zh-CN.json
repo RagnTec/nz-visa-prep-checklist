@@ -1,0 +1,35 @@
+{
+  "title": "爱尔兰短期旅游签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "适用范围与独立签证体系确认",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为需提前办理爱尔兰签证的成年短期普通旅游申请人？",
+          "description": "注：爱尔兰不属于申根区，亦独立于英国签证体系（英国/申根签证通常不可直接替代爱尔兰短期旅游签证）。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，需申请爱尔兰短期旅游（Short-Stay Tourist）签证" },
+            { "value": "no", "text": "否（免签护照、长期居留或其他签证类别）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "ie.fundingType",
+          "title": "本次赴爱尔兰旅游费用由谁承担？",
+          "isRequired": true,
+          "choices": [
+            { "value": "self", "text": "本人承担" },
+            { "value": "sponsor", "text": "他人或亲友担保承担" },
+            { "value": "unknown", "text": "暂不确定" }
+          ]
+        }
+      ]
+    }
+  ]
+}

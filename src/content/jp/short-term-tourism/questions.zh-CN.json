@@ -1,0 +1,36 @@
+{
+  "title": "日本短期旅游签证材料准备清单",
+  "showProgressBar": "off",
+  "progressBarType": "pages",
+  "pages": [
+    {
+      "name": "scope",
+      "title": "国籍、常住地与领区范围",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "scope.isInScope",
+          "title": "你是否为常住中国大陆、持中国普通护照申请个人单次赴日旅游的成年申请人？",
+          "description": "本清单仅覆盖常住中国大陆的个人单次短期旅游场景；团队游、多次签或非中国大陆常住地需另行核对。",
+          "isRequired": true,
+          "choices": [
+            { "value": "yes", "text": "是，中国大陆常住中国普通护照个人单次旅游" },
+            { "value": "no", "text": "否（其他国籍、境外常住地、多次签或非旅游目的）" }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "jp.submissionChannel",
+          "title": "你计划通过哪种官方指定渠道递交申请？",
+          "description": "注：日本驻华使领馆通常要求经由指定代办机构递交，Japan eVISA 亦受限于使领馆管辖与指定代办机构适用条件，并非无限制自主直申。",
+          "isRequired": true,
+          "choices": [
+            { "value": "accredited_agency", "text": "所属领区指定代办机构代交" },
+            { "value": "evisa_via_agency_or_eligible", "text": "符合领区条件的 Japan eVISA（需核对是否仍须经代办机构）" },
+            { "value": "unknown", "text": "尚不确定所属领区与渠道" }
+          ]
+        }
+      ]
+    }
+  ]
+}

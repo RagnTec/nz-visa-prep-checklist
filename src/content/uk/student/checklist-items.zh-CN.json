@@ -1,0 +1,54 @@
+[
+  {
+    "id": "uk.student.identity.passportAndCas",
+    "category": "核心申请材料",
+    "title": "有效护照与学习录取确认函（CAS）",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ukvi_visa",
+    "why": "申请 UK Student 签证须持有有效护照以及由持牌担保院校签发的 CAS 编号及对应课程/费用信息。",
+    "steps": [
+      "核对 CAS 邮件中的个人身份信息、课程起止日期及已缴学费/押金记录是否与护照一致。"
+    ],
+    "sourceIds": ["ukvi.student.overview", "ukvi.student.documents"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "uk.student.funding.financialCompliance",
+    "category": "资金与合规材料",
+    "title": "学费及生活费资金合规准备（含存期与机构要求核验）",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ukvi_visa",
+    "why": "即使属于差异化材料适用范围，申请人仍必须实质满足 Appendix Student 的资金金额、存期及金融机构要求，UKVI 保留随时要求补交的权利。",
+    "steps": [
+      "核对未缴学费与生活费资金是否满足 UKVI 当期规定，并按要求备妥合资格银行存款证明或官方资助信。"
+    ],
+    "sourceIds": ["ukvi.student.money", "ukvi.student.appendix"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "uk.student.health.tbTest",
+    "category": "条件要求材料",
+    "title": "指定机构肺结核（TB）检测证明",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ukvi_visa",
+    "why": "从规定国家/地区赴英就读超过 6 个月的申请人须在 UKVI 认可诊所完成 TB 检测并取得有效证明。",
+    "steps": [
+      "预约 UKVI 指定的肺结核检测诊所并保留检测证明原件。"
+    ],
+    "sourceIds": ["ukvi.student.documents"],
+    "defaultIncluded": false
+  },
+  {
+    "id": "uk.student.academic.atasCertificate",
+    "category": "条件要求材料",
+    "title": "ATAS 学术技术批准证书",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ukvi_visa",
+    "why": "特定敏感学科研究生或研究型课程须在递签前取得有效 ATAS 证书。",
+    "steps": [
+      "确认 CAS 或录取通知书是否注明需要 ATAS，并在递交签证前尽早申请。"
+    ],
+    "sourceIds": ["ukvi.student.documents", "ukvi.student.appendix"],
+    "defaultIncluded": false
+  }
+]

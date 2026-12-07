@@ -1,0 +1,54 @@
+[
+  {
+    "id": "ie.study.identity.passportAndAvats",
+    "category": "核心身份与在线申请",
+    "title": "有效护照及 AVATS 在线申请摘要表",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "爱尔兰长期学习（D 类）签证须通过官方 AVATS 系统在线填表并打印签字摘要表，连同有效护照一并按指定递交地点提交。",
+    "steps": [
+      "确认护照有效期覆盖预计课程及停留安排，完成 AVATS 在线申请并签署摘要表。"
+    ],
+    "sourceIds": ["ie.isd.long-stay-study"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ie.study.offer.acceptanceAndTuition",
+    "category": "录取与学费凭证",
+    "title": "爱尔兰认可院校录取通知书与学费支付凭据核对",
+    "requirementType": "usually_required",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "长期学习签证申请人需提供认可教育机构出具的正式录取通知书及相应的学费支付证明。",
+    "steps": [
+      "整理院校正式 Offer Letter 及已缴学费收据/确认函，并核对课程是否属于符合长期学习签证要求的认可课程。"
+    ],
+    "sourceIds": ["ie.isd.study-options", "ie.isd.long-stay-study"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ie.study.review.officialPolicyPending",
+    "category": "待核验官方细则提醒",
+    "title": "核对 ISD 官方长期学习签证细则（资金门槛、医疗保险、语言及无犯罪要求）",
+    "requirementType": "product_organisation_guidance",
+    "evidenceLayer": "product_guidance",
+    "why": "当前路线的具体资金数额门槛、医疗保险与补充材料细则尚待人工政策核验（unverified），本工具不推断或虚构具体数额与条件。",
+    "steps": [
+      "直接查阅 ISD 官方「How to apply for a long term study visa」页面及所属递交地使领馆/签证中心清单，确认最新资金证明、医疗保险与公证要求。"
+    ],
+    "sourceIds": ["ie.isd.study-options", "ie.isd.long-stay-study"],
+    "defaultIncluded": true
+  },
+  {
+    "id": "ie.study.funding.sponsorDocuments",
+    "category": "按情况准备材料",
+    "title": "资助人财务支持声明、资金流水及亲属关系证明",
+    "requirementType": "answer_dependent",
+    "evidenceLayer": "ie_irish_immigration",
+    "why": "若由父母或他人担保资助留学费用，需单独整理资助人的资金能力与双方关系证明材料。",
+    "steps": [
+      "准备资助人签字资助信、银行资金流水/存款证明及经核验的亲属关系证明。"
+    ],
+    "sourceIds": ["ie.isd.long-stay-study"],
+    "defaultIncluded": false
+  }
+]

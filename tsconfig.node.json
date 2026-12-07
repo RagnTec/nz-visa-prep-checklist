@@ -6,7 +6,8 @@
     "outDir": ".vite/tsconfig-node",
     "skipLibCheck": true,
     "module": "ESNext",
-    "moduleResolution": "Bundler"
+    "moduleResolution": "Bundler",
+    "types": ["node"]
   },
   "include": ["vite.config.ts", "build/**/*.ts"]
 }
