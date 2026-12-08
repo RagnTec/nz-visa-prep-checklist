@@ -119,6 +119,9 @@ async function startNzSurvey() {
   }
   fireEvent.click(screen.getByRole('button', { name: '创建并开始准备' }));
 
+  const switchToDetailedBtn = await screen.findByRole('button', { name: '切换到详细问卷' });
+  fireEvent.click(switchToDetailedBtn);
+
   await screen.findByText('使用边界');
 }
 

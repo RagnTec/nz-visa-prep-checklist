@@ -251,9 +251,27 @@ describe('SurveyWorkflowView lazy boundary integration', () => {
       title: 'Multi Page Route',
       questions: {
         pages: [
-          { name: 'page1', elements: [{ type: 'text', name: 'q1', title: 'Question 1' }] },
-          { name: 'page2', elements: [{ type: 'text', name: 'q2', title: 'Question 2' }] },
-          { name: 'page3', elements: [{ type: 'text', name: 'q3', title: 'Question 3' }] }
+          {
+            name: 'page1',
+            elements: [
+              { type: 'text', name: 'q1', title: 'Question 1' },
+              { type: 'text', name: 'q1b', title: 'Question 1b' }
+            ]
+          },
+          {
+            name: 'page2',
+            elements: [
+              { type: 'text', name: 'q2', title: 'Question 2' },
+              { type: 'text', name: 'q2b', title: 'Question 2b' }
+            ]
+          },
+          {
+            name: 'page3',
+            elements: [
+              { type: 'text', name: 'q3', title: 'Question 3' },
+              { type: 'text', name: 'q3b', title: 'Question 3b' }
+            ]
+          }
         ]
       },
       evaluateEffects: vi.fn(() => ({ validationErrors: {}, warnings: {}, answersForChecklist: {} })),
@@ -269,6 +287,7 @@ describe('SurveyWorkflowView lazy boundary integration', () => {
         activeProjectId="test-app-progress"
         answers={null}
         surveyCompleted={false}
+        preparationMode="detailed"
         onAnswersChange={vi.fn()}
         onSurveyComplete={vi.fn()}
         onProgressChange={onProgressChange}
@@ -293,6 +312,7 @@ describe('SurveyWorkflowView lazy boundary integration', () => {
         activeProjectId="test-app-progress"
         answers={null}
         surveyCompleted={false}
+        preparationMode="detailed"
         onAnswersChange={vi.fn()}
         onSurveyComplete={vi.fn()}
         onProgressChange={onProgressChange}
@@ -304,5 +324,84 @@ describe('SurveyWorkflowView lazy boundary integration', () => {
       totalSteps: 3,
       summary: '情况问卷 · 1 / 3'
     });
+  });
+
+  it('reports 1 / 1 progress in default quick mode and retains answers and progress after remounting', () => {
+    const multiPageRoutePack = {
+      id: 'test-multi-page-quick',
+      title: 'Multi Page Route',
+      questions: {
+        pages: [
+          {
+            name: 'page1',
+            elements: [
+              { type: 'text', name: 'q1', title: 'Question 1' },
+              { type: 'text', name: 'q1b', title: 'Question 1b' }
+            ]
+          },
+          {
+            name: 'page2',
+            elements: [
+              { type: 'text', name: 'q2', title: 'Question 2' },
+              { type: 'text', name: 'q2b', title: 'Question 2b' }
+            ]
+          },
+          {
+            name: 'page3',
+            elements: [
+              { type: 'text', name: 'q3', title: 'Question 3' },
+              { type: 'text', name: 'q3b', title: 'Question 3b' }
+            ]
+          }
+        ]
+      },
+      evaluateEffects: vi.fn(() => ({ validationErrors: {}, warnings: {}, answersForChecklist: {} })),
+      cleanStaleAnswers: vi.fn((a) => a),
+      immediateEffectFields: []
+    } as unknown as RoutePack;
+
+    const onProgressChange = vi.fn();
+    const savedAnswers = { q1: 'persisted-quick-answer' };
+
+    const { unmount } = render(
+      <SurveyWorkflowView
+        activeRoutePack={multiPageRoutePack}
+        activeProjectId="test-app-quick-progress"
+        answers={savedAnswers}
+        surveyCompleted={false}
+        onAnswersChange={vi.fn()}
+        onSurveyComplete={vi.fn()}
+        onProgressChange={onProgressChange}
+      />
+    );
+
+    expect(onProgressChange).toHaveBeenCalledWith({
+      currentStep: 1,
+      totalSteps: 1,
+      summary: '情况问卷 · 1 / 1'
+    });
+    expect(screen.getByDisplayValue('persisted-quick-answer')).toBeInTheDocument();
+
+    unmount();
+    expect(onProgressChange).toHaveBeenLastCalledWith(null);
+
+    render(
+      <SurveyWorkflowView
+        activeRoutePack={multiPageRoutePack}
+        activeProjectId="test-app-quick-progress"
+        answers={savedAnswers}
+        surveyCompleted={false}
+        onAnswersChange={vi.fn()}
+        onSurveyComplete={vi.fn()}
+        onProgressChange={onProgressChange}
+      />
+    );
+
+    expect(onProgressChange).toHaveBeenLastCalledWith({
+      currentStep: 1,
+      totalSteps: 1,
+      summary: '情况问卷 · 1 / 1'
+    });
+    expect(screen.getByDisplayValue('persisted-quick-answer')).toBeInTheDocument();
   });
 });

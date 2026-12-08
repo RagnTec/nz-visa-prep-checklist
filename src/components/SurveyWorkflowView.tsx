@@ -8,6 +8,12 @@ import { getSavedSurveyPage, setSavedSurveyPage } from '../storage/uiSurveyPage'
 import { useI18n } from '../i18n/LocaleContext';
 import type { AvailableLocale } from '../i18n/types';
 import { hasUntranslatedRouteContent } from '../i18n/routeContent';
+import {
+  buildDetailedQuestionsSchema,
+  buildQuickQuestionsSchema,
+  getRouteQuestionInventory,
+  type PreparationMode
+} from '../domain/progressivePreparation';
 
 export interface SurveyProgress {
   readonly currentStep: number;
@@ -21,6 +27,9 @@ export interface SurveyWorkflowViewProps {
   readonly answers: Record<string, unknown> | null;
   readonly surveyCompleted: boolean;
   readonly materialProfileIncomplete?: boolean;
+  readonly preparationMode?: PreparationMode;
+  readonly focusFieldName?: string | null;
+  readonly onPreparationModeChange?: (mode: PreparationMode) => void;
   readonly onAnswersChange: (draftAnswers: Record<string, unknown>) => void;
   readonly onSurveyComplete: (completedAnswers: Record<string, unknown>) => void;
   readonly onProgressChange: (progress: SurveyProgress | null) => void;
@@ -70,6 +79,9 @@ export default function SurveyWorkflowView({
   answers,
   surveyCompleted,
   materialProfileIncomplete,
+  preparationMode = 'quick',
+  focusFieldName = null,
+  onPreparationModeChange,
   onAnswersChange,
   onSurveyComplete,
   onProgressChange
@@ -94,9 +106,24 @@ export default function SurveyWorkflowView({
   const activeProjectIdRef = useRef(activeProjectId);
   activeProjectIdRef.current = activeProjectId;
 
+  const questionInventory = useMemo(
+    () => getRouteQuestionInventory(activeRoutePack),
+    [activeRoutePack]
+  );
+  const effectiveMode: PreparationMode = questionInventory.hasDetailedQuestions
+    ? preparationMode
+    : 'quick';
+  const activeQuestionsSchema = useMemo(
+    () =>
+      effectiveMode === 'quick'
+        ? buildQuickQuestionsSchema(activeRoutePack, locale, answersRef.current)
+        : buildDetailedQuestionsSchema(activeRoutePack, locale),
+    [activeRoutePack, effectiveMode, locale]
+  );
+
   const survey = useMemo(() => {
     isInitializingRef.current = true;
-    const model = new Model(activeRoutePack.questions);
+    const model = new Model(activeQuestionsSchema);
     model.showProgressBar = 'off';
     const immediateFields = activeRoutePack.immediateEffectFields ?? [];
     const cleanAnswers = activeRoutePack.cleanStaleAnswers ?? ((a) => a);
@@ -152,6 +179,17 @@ export default function SurveyWorkflowView({
       if (pageIndex >= 0) {
         model.currentPageNo = pageIndex;
       }
+    } else if (focusFieldName && effectiveMode === 'detailed') {
+      const targetQuestion = typeof model.getQuestionByName === 'function'
+        ? model.getQuestionByName(focusFieldName)
+        : null;
+      const targetPageName = targetQuestion?.page?.name;
+      const targetPage = targetPageName
+        ? (model.visiblePages ?? []).find((page) => page.name === targetPageName)
+        : undefined;
+      if (targetPage) {
+        model.currentPage = targetPage;
+      }
     }
 
     model.onValidateQuestion.add((sender, options) => {
@@ -199,7 +237,7 @@ export default function SurveyWorkflowView({
 
     isInitializingRef.current = false;
     return model;
-  }, [activeRoutePack, activeProjectId, surveyCompleted, materialProfileIncomplete]);
+  }, [activeRoutePack, activeQuestionsSchema, activeProjectId, surveyCompleted, materialProfileIncomplete, effectiveMode, focusFieldName]);
 
   useEffect(() => {
     if (!survey) return;
@@ -238,6 +276,32 @@ export default function SurveyWorkflowView({
 
   return (
     <>
+      <div className="progressive-mode-bar" role="region" aria-label={locale === 'en' ? 'Preparation Mode' : '准备模式'}>
+        <span className="progressive-mode-badge">
+          {effectiveMode === 'quick'
+            ? locale === 'en'
+              ? `Quick Preparation · ${questionInventory.quickQuestionCount} key questions`
+              : `快速准备 · ${questionInventory.quickQuestionCount} 个核心问题`
+            : locale === 'en'
+            ? `Detailed Preparation · ${questionInventory.detailedQuestionCount} questions`
+            : `详细准备 · 完整问卷（共 ${questionInventory.detailedQuestionCount} 题）`}
+        </span>
+        {questionInventory.hasDetailedQuestions && onPreparationModeChange ? (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => onPreparationModeChange(effectiveMode === 'quick' ? 'detailed' : 'quick')}
+          >
+            {effectiveMode === 'quick'
+              ? locale === 'en'
+                ? 'Switch to detailed questionnaire'
+                : '切换到详细问卷'
+              : locale === 'en'
+              ? 'Return to quick mode'
+              : '返回快速准备'}
+          </button>
+        ) : null}
+      </div>
       {showFallbackNotice ? (
         <p className="locale-fallback-notice" role="note">
           {t('surveyUntranslatedNotice')}

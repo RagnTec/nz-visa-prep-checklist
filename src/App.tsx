@@ -46,7 +46,12 @@ import {
 } from './storage/db';
 import type { SavedProjectReadResult } from './storage/projectMigration';
 import { clearSavedScrollPosition } from './storage/uiScroll';
-import { clearSavedSurveyPage } from './storage/uiSurveyPage';
+import { clearSavedSurveyPage, getSavedSurveyPage } from './storage/uiSurveyPage';
+import {
+  clearSavedPreparationMode,
+  getSavedPreparationMode,
+  setSavedPreparationMode
+} from './storage/uiPreparationMode';
 import {
   clearSavedActiveApplicationId,
   getSavedActiveApplicationId,
@@ -77,6 +82,11 @@ import { DiscoveryScaffoldView } from './components/DiscoveryScaffoldView';
 import { ProductShellHeader, type ProductArea } from './components/ProductShellHeader';
 import { EnsureLocaleProvider, useI18n } from './i18n/LocaleContext';
 import { type DiscoveryAnswers, createEmptyDiscoveryAnswers } from './domain/discoveryTypes';
+import {
+  detectInitialPreparationMode,
+  getEffectiveRouteItemsAndRules,
+  type PreparationMode
+} from './domain/progressivePreparation';
 
 const storageUnavailableMessage = '无法使用浏览器本地存储。你仍可继续使用，但本次内容可能无法自动保存。';
 const restartFailedMessage = '无法清除浏览器中的旧项目。请检查浏览器存储设置后重试。';
@@ -142,6 +152,8 @@ function AppContent() {
   const [statuses, setStatuses] = useState<Record<string, ChecklistStatus>>({});
   const [preparationFieldStatuses, setPreparationFieldStatuses] = useState<Record<string, PreparationFieldStatus>>({});
   const [surveyCompleted, setSurveyCompleted] = useState<boolean>(false);
+  const [preparationMode, setPreparationMode] = useState<PreparationMode>('quick');
+  const [surveyFocusField, setSurveyFocusField] = useState<string | null>(null);
   const [surveyProgressSummary, setSurveyProgressSummary] = useState<string | null>(null);
   const [surveyStepProgress, setSurveyStepProgress] = useState<{ currentStep: number; totalSteps: number } | null>(null);
   const [hubProjects, setHubProjects] = useState<Record<string, SavedProject>>({});
@@ -209,6 +221,9 @@ function AppContent() {
     preparationFieldStatusesRef.current = {};
     setPreparationFieldStatuses({});
     setSurveyCompleted(false);
+    setPreparationMode('quick');
+    setSurveyFocusField(null);
+    clearSavedPreparationMode();
     setCompatibilityProject(null);
     setIsViewingPersonProfile(false);
     setCreatingForPersonId(null);
@@ -288,18 +303,24 @@ function AppContent() {
 
   const handleAnswersDraftChange = useCallback(
     (draftAnswers: Record<string, unknown>) => {
-      answersRef.current = draftAnswers;
-      setAnswers(draftAnswers);
+      if (!activeRoutePack) return;
+      const cleanAnswers = activeRoutePack.cleanStaleAnswers ?? ((a) => a);
+      const mergedDraft = cleanAnswers(
+        answersRef.current ? mergeAnswerRecords(answersRef.current, draftAnswers) : draftAnswers
+      );
+      answersRef.current = mergedDraft;
+      setAnswers(mergedDraft);
 
       const currentProjectId = activeProjectIdRef.current;
-      if (!restartActive.current && currentProjectId && activeRoutePack) {
+      if (!restartActive.current && currentProjectId) {
+        setSavedPreparationMode(preparationMode, currentProjectId);
         const project: SavedProject = {
           ...persistedProjectBase.current,
           id: currentProjectId,
           routeId: activeRoutePack.id,
           schemaVersion: CURRENT_SAVED_PROJECT_SCHEMA_VERSION,
           surveyCompleted: false,
-          answers: draftAnswers,
+          answers: mergedDraft,
           statuses: statusesRef.current,
           preparationFieldStatuses: preparationFieldStatusesRef.current,
           updatedAt: new Date().toISOString()
@@ -307,7 +328,7 @@ function AppContent() {
         queueProjectSave(project);
       }
     },
-    [activeRoutePack, queueProjectSave]
+    [activeRoutePack, preparationMode, queueProjectSave]
   );
 
   const handleSurveyComplete = useCallback(
@@ -325,6 +346,7 @@ function AppContent() {
 
       const currentProjectId = activeProjectIdRef.current;
       if (!restartActive.current && currentProjectId) {
+        setSavedPreparationMode(preparationMode, currentProjectId);
         const project: SavedProject = {
           ...persistedProjectBase.current,
           id: currentProjectId,
@@ -339,7 +361,7 @@ function AppContent() {
         queueProjectSave(project);
       }
     },
-    [activeRoutePack, queueProjectSave]
+    [activeRoutePack, preparationMode, queueProjectSave]
   );
 
   const handleProgressChange = useCallback((progress: SurveyProgress | null) => {
@@ -459,6 +481,16 @@ function AppContent() {
                 preparationFieldStatusesRef.current = prepStatuses;
                 setPreparationFieldStatuses(prepStatuses);
                 setSurveyCompleted(isCompleted);
+                setPreparationMode(
+                  detectInitialPreparationMode(
+                    pack,
+                    normalizedAnswers,
+                    getSavedSurveyPage(loadedProject.project.id),
+                    getSavedPreparationMode(loadedProject.project.id),
+                    isCompleted
+                  )
+                );
+                setSurveyFocusField(null);
                 setIsViewingApplicationHub(false);
                 projectLoadedSuccessfully = true;
               }
@@ -501,6 +533,16 @@ function AppContent() {
               preparationFieldStatusesRef.current = legacyPrepStatuses;
               setPreparationFieldStatuses(legacyPrepStatuses);
               setSurveyCompleted(isCompleted);
+              setPreparationMode(
+                detectInitialPreparationMode(
+                  pack,
+                  normalizedAnswers,
+                  getSavedSurveyPage(legacyProject.project.id),
+                  getSavedPreparationMode(legacyProject.project.id),
+                  isCompleted
+                )
+              );
+              setSurveyFocusField(null);
               setIsViewingApplicationHub(false);
               projectLoadedSuccessfully = true;
             }
@@ -559,19 +601,23 @@ function AppContent() {
 
   const checklistAvailable = useMemo(() => {
     if (!activeRoutePack || !answers || !surveyCompleted) return false;
-    return !materialProfileIncomplete;
-  }, [activeRoutePack, answers, surveyCompleted, materialProfileIncomplete]);
+    return preparationMode === 'quick' || !materialProfileIncomplete;
+  }, [activeRoutePack, answers, surveyCompleted, preparationMode, materialProfileIncomplete]);
 
   const items = useMemo(() => {
     if (!activeRoutePack || !answers || !checklistAvailable) return [];
+    const { items: effectiveItems, rules: effectiveRules } = getEffectiveRouteItemsAndRules(
+      activeRoutePack,
+      locale
+    );
     return generateChecklist(
       activeRoutePack.evaluateEffects(normalizeSurveyAnswers(answers), {
         checklistGenerated: true
       }).answersForChecklist,
-      activeRoutePack.items as ChecklistItem[],
-      activeRoutePack.rules as ChecklistRule[]
+      effectiveItems,
+      effectiveRules
     );
-  }, [activeRoutePack, answers, checklistAvailable]);
+  }, [activeRoutePack, answers, checklistAvailable, locale]);
 
   useEffect(() => {
     const currentProjectId = activeProjectIdRef.current;
@@ -647,6 +693,9 @@ function AppContent() {
       preparationFieldStatusesRef.current = {};
       setPreparationFieldStatuses({});
       setSurveyCompleted(false);
+      setPreparationMode('quick');
+      setSurveyFocusField(null);
+      setSavedPreparationMode('quick', creationResult.project.id);
       setPendingRouteId(null);
       setApplicantErrorMessage(null);
       isNewGenerationRef.current = false;
@@ -741,6 +790,7 @@ function AppContent() {
         setApplicantErrorMessage(null);
         clearSavedScrollPosition(deletingProjectId);
         clearSavedSurveyPage(deletingProjectId);
+        clearSavedPreparationMode(deletingProjectId);
         clearSavedActiveApplicationId();
         clearSavedWorkspaceView();
         isNewGenerationRef.current = false;
@@ -875,6 +925,16 @@ function AppContent() {
       preparationFieldStatusesRef.current = targetPrepStatuses;
       setPreparationFieldStatuses(targetPrepStatuses);
       setSurveyCompleted(isCompleted);
+      setPreparationMode(
+        detectInitialPreparationMode(
+          pack,
+          normalizedAnswers,
+          getSavedSurveyPage(targetProject.id),
+          getSavedPreparationMode(targetProject.id),
+          isCompleted
+        )
+      );
+      setSurveyFocusField(null);
 
       isNewGenerationRef.current = false;
       pendingSaveErrorRef.current = null;
@@ -1038,6 +1098,9 @@ function AppContent() {
       statusesRef.current = {};
       setStatuses({});
       setSurveyCompleted(false);
+      setPreparationMode('quick');
+      setSurveyFocusField(null);
+      setSavedPreparationMode('quick', creationResult.project.id);
       isNewGenerationRef.current = false;
       pendingSaveErrorRef.current = null;
 
@@ -1548,6 +1611,14 @@ function AppContent() {
           onViewProfile={undefined}
           onViewHub={undefined}
           routePack={activeRoutePack}
+          onOpenQuestionnaire={(mode, focusField) => {
+            setPreparationMode(mode);
+            if (activeProjectIdRef.current) {
+              setSavedPreparationMode(mode, activeProjectIdRef.current);
+            }
+            setSurveyFocusField(focusField ?? null);
+            setSurveyCompleted(false);
+          }}
         />
       </>
     );
@@ -1590,6 +1661,15 @@ function AppContent() {
               answers={answers}
               surveyCompleted={surveyCompleted}
               materialProfileIncomplete={materialProfileIncomplete}
+              preparationMode={preparationMode}
+              focusFieldName={surveyFocusField}
+              onPreparationModeChange={(mode) => {
+                setSurveyFocusField(null);
+                setPreparationMode(mode);
+                if (activeProjectIdRef.current) {
+                  setSavedPreparationMode(mode, activeProjectIdRef.current);
+                }
+              }}
               onAnswersChange={handleAnswersDraftChange}
               onSurveyComplete={handleSurveyComplete}
               onProgressChange={handleProgressChange}

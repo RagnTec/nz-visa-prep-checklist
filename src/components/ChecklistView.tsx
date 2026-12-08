@@ -20,6 +20,11 @@ import {
 import { buildPreparationSnapshot } from '../domain/preparationSnapshot';
 import { getSourceReviewState } from '../domain/sourceReview';
 import {
+  evaluateProgressiveRecommendations,
+  getRouteQuestionInventory,
+  type PreparationMode
+} from '../domain/progressivePreparation';
+import {
   buildChecklistItemDomId,
   buildPreparationFieldDomId
 } from '../domain/preparationFieldState';
@@ -124,6 +129,7 @@ interface Props {
   onViewProfile?: () => void;
   onViewHub?: () => void;
   routePack?: RoutePack;
+  onOpenQuestionnaire?: (mode: PreparationMode, focusField?: string) => void;
 }
 
 export function ChecklistView({
@@ -144,12 +150,22 @@ export function ChecklistView({
   applicantDisplayName,
   onViewProfile,
   onViewHub,
-  routePack
+  routePack,
+  onOpenQuestionnaire
 }: Props) {
   const { locale, messages, t } = useI18n();
   const rootRef = useRef<HTMLElement>(null);
   const printStateRef = useRef<Array<{ element: HTMLDetailsElement; open: boolean }> | null>(null);
   const hasInitializedScroll = useRef(false);
+
+  const progressive = useMemo(
+    () => (routePack ? evaluateProgressiveRecommendations(answers ?? {}, routePack, locale) : null),
+    [answers, routePack, locale]
+  );
+  const routeQuestionInventory = useMemo(
+    () => (routePack ? getRouteQuestionInventory(routePack) : null),
+    [routePack]
+  );
 
   const [selectedRequirement, setSelectedRequirement] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
@@ -493,6 +509,17 @@ export function ChecklistView({
                 {t('checklistViewProfile')} ({applicantDisplayName})
               </button>
             ) : null}
+            {onOpenQuestionnaire ? (
+              <button
+                type="button"
+                className="checklist-action-btn secondary"
+                onClick={() =>
+                  onOpenQuestionnaire(routeQuestionInventory?.hasDetailedQuestions ? 'detailed' : 'quick')
+                }
+              >
+                {locale === 'en' ? 'Edit / Expand Questionnaire' : '补充 / 修改问卷'}
+              </button>
+            ) : null}
           </div>
           <div className="checklist-danger-actions">
             <button type="button" className="destructive-action-btn secondary" onClick={onRestart}>
@@ -509,6 +536,73 @@ export function ChecklistView({
       ) : null}
 
       {/* Compact Preparation Dashboard powered by buildPreparationSnapshot() */}
+      {progressive && (progressive.needsConfirmation.length > 0 || progressive.nonApplicableItems.length > 0 || routeQuestionInventory?.hasDetailedQuestions) ? (
+        <section
+          className="progressive-confirmation-panel no-print"
+          aria-label={locale === 'en' ? 'Progressive Recommendation Status' : '渐进式材料适用与待确认状态'}
+        >
+          <div className="progressive-confirmation-summary">
+            <span>
+              {locale === 'en'
+                ? `Applicable: ${progressive.applicableItems.length} · Needs confirmation: ${progressive.needsConfirmation.length} · Not applicable: ${progressive.nonApplicableItems.length}`
+                : `已适用材料：${progressive.applicableItems.length} 项 · 待补充确认：${progressive.needsConfirmation.length} 项 · 当前不适用：${progressive.nonApplicableItems.length} 项`}
+              {progressive.sourceReview.reviewPendingCount > 0
+                ? locale === 'en'
+                  ? ` · Official sources pending review: ${progressive.sourceReview.reviewPendingCount}/${progressive.sourceReview.totalSources}`
+                  : ` · 官方来源待复核：${progressive.sourceReview.reviewPendingCount}/${progressive.sourceReview.totalSources}`
+                : ''}
+            </span>
+            {progressive.needsConfirmation.length > 0 && onOpenQuestionnaire ? (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  onOpenQuestionnaire(
+                    routeQuestionInventory?.hasDetailedQuestions ? 'detailed' : 'quick',
+                    progressive.needsConfirmation[0]?.missingFields[0]
+                  )
+                }
+              >
+                {locale === 'en' ? 'Complete missing info to confirm' : '补充信息以确认适用性'}
+              </button>
+            ) : null}
+          </div>
+          {progressive.needsConfirmation.length > 0 ? (
+            <details className="progressive-confirmation-details">
+              <summary>
+                {locale === 'en'
+                  ? `View ${progressive.needsConfirmation.length} item(s) awaiting confirmation (missing answers are never treated as not applicable)`
+                  : `查看 ${progressive.needsConfirmation.length} 项待补充信息确认的潜在材料（未填写信息不会静默视为不适用）`}
+              </summary>
+              <ul>
+                {progressive.needsConfirmation.map(({ item, missingFields }) => (
+                  <li key={item.id}>
+                    <span>
+                      {routePack ? localizeRouteText(routePack, item.category, locale).text : item.category} —{' '}
+                      {routePack ? localizeRouteText(routePack, item.title, locale).text : item.title}
+                    </span>
+                    {onOpenQuestionnaire && missingFields[0] ? (
+                      <button
+                        type="button"
+                        className="secondary"
+                        style={{ marginLeft: '0.5rem' }}
+                        onClick={() =>
+                          onOpenQuestionnaire(
+                            routeQuestionInventory?.hasDetailedQuestions ? 'detailed' : 'quick',
+                            missingFields[0]
+                          )
+                        }
+                      >
+                        {locale === 'en' ? 'Fill info' : '去补充'}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
       <section className="preparation-dashboard no-print" aria-label={t('checklistDashboardTitle')}>
         <div className="preparation-dashboard-header">
           <span className="hub-stage-chip">{formatPreparationStage(snapshot.stage, locale)}</span>
