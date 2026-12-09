@@ -12,6 +12,7 @@ export type DiscoveryGoalId =
   | 'exchange_training'
   | 'family_accompany'
   | 'experience_living'
+  | 'tourism_visit'
   | 'long_term_residence'
   | 'exploring_unclear';
 
@@ -42,6 +43,8 @@ export interface DiscoveryAnswers {
   readonly existingAssets: readonly DiscoveryAssetId[];
   readonly practicalPreferences: readonly DiscoveryPreferenceId[];
   readonly planningContext: DiscoveryPlanningContextId | null;
+  readonly preferredJurisdictions?: readonly string[];
+  readonly applicantPersonId?: string | null;
 }
 
 export function createEmptyDiscoveryAnswers(): DiscoveryAnswers {
@@ -49,7 +52,9 @@ export function createEmptyDiscoveryAnswers(): DiscoveryAnswers {
     goals: [],
     existingAssets: [],
     practicalPreferences: [],
-    planningContext: null
+    planningContext: null,
+    preferredJurisdictions: [],
+    applicantPersonId: null
   };
 }
 

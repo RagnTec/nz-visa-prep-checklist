@@ -87,6 +87,7 @@ import {
   getEffectiveRouteItemsAndRules,
   type PreparationMode
 } from './domain/progressivePreparation';
+import { mapDiscoveryAnswersToRouteSeed } from './domain/discoveryToPreparation';
 
 const storageUnavailableMessage = '无法使用浏览器本地存储。你仍可继续使用，但本次内容可能无法自动保存。';
 const restartFailedMessage = '无法清除浏览器中的旧项目。请检查浏览器存储设置后重试。';
@@ -147,6 +148,7 @@ function AppContent() {
   const { locale, t } = useI18n();
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [pendingRouteId, setPendingRouteId] = useState<string | null>(null);
+  const [pendingRouteFromDiscovery, setPendingRouteFromDiscovery] = useState<boolean>(false);
   const [activeProjectId, setActiveProjectId] = useState<string | null>('default');
   const [answers, setAnswers] = useState<Record<string, unknown> | null>(null);
   const [statuses, setStatuses] = useState<Record<string, ChecklistStatus>>({});
@@ -643,8 +645,10 @@ function AppContent() {
     queueProjectSave(project);
   }, [activeRoutePack, answers, checklistAvailable, compatibilityProject, preparationFieldStatuses, queueProjectSave, statuses]);
 
-  function selectRoute(routeId: string) {
+  function selectRoute(routeId: string, options?: { fromDiscovery?: boolean }) {
+    if (!isRegisteredRouteId(routeId)) return;
     setPendingRouteId(routeId);
+    setPendingRouteFromDiscovery(Boolean(options?.fromDiscovery));
     setApplicantErrorMessage(null);
   }
 
@@ -676,7 +680,23 @@ function AppContent() {
         return;
       }
 
-      persistedProjectBase.current = creationResult.project;
+      const isApplicantIsolatedMatch =
+        applicant.kind === 'new'
+          ? !discoveryAnswers.applicantPersonId
+          : !discoveryAnswers.applicantPersonId || discoveryAnswers.applicantPersonId === applicant.personId;
+      const shouldSeedDiscovery = pendingRouteFromDiscovery && isApplicantIsolatedMatch;
+      const { seedAnswers } = shouldSeedDiscovery
+        ? mapDiscoveryAnswersToRouteSeed(
+            pendingRouteId,
+            discoveryAnswers,
+            creationResult.project.answers
+          )
+        : { seedAnswers: {} };
+      const initialAnswers = Object.keys(seedAnswers).length > 0
+        ? mergeAnswerRecords(creationResult.project.answers ?? {}, seedAnswers)
+        : (creationResult.project.answers ?? {});
+
+      persistedProjectBase.current = { ...creationResult.project, answers: initialAnswers };
       setActiveProjectId(creationResult.project.id);
       activeProjectIdRef.current = creationResult.project.id;
       setSavedActiveApplicationId(creationResult.project.id);
@@ -688,7 +708,8 @@ function AppContent() {
         savedWorkspace: creationResult.savedWorkspace
       });
       setSelectedRouteId(pendingRouteId);
-      setAnswers({});
+      answersRef.current = initialAnswers;
+      setAnswers(initialAnswers);
       setStatuses({});
       preparationFieldStatusesRef.current = {};
       setPreparationFieldStatuses({});
@@ -697,6 +718,7 @@ function AppContent() {
       setSurveyFocusField(null);
       setSavedPreparationMode('quick', creationResult.project.id);
       setPendingRouteId(null);
+      setPendingRouteFromDiscovery(false);
       setApplicantErrorMessage(null);
       isNewGenerationRef.current = false;
       setSurveyProgressSummary(null);
@@ -775,6 +797,7 @@ function AppContent() {
         setPreparationFieldStatuses({});
         setSelectedRouteId(null);
         setPendingRouteId(null);
+      setPendingRouteFromDiscovery(false);
         setSurveyCompleted(false);
         setCompatibilityProject(null);
         setIsViewingPersonProfile(false);
@@ -1027,7 +1050,7 @@ function AppContent() {
   const handleSelectRouteForPerson = useCallback(async (routeId: string) => {
     if (!routeId || typeof routeId !== 'string') return;
     const trimmedRouteId = routeId.trim();
-    if (!trimmedRouteId) return;
+    if (!trimmedRouteId || !isRegisteredRouteId(trimmedRouteId)) return;
 
     if (!creatingForPersonId) return;
 
@@ -1081,7 +1104,10 @@ function AppContent() {
         return;
       }
 
-      persistedProjectBase.current = creationResult.project;
+      // Hub person-route creation does not inject Discovery seeds from another flow
+      const initialAnswers = creationResult.project.answers ?? {};
+
+      persistedProjectBase.current = { ...creationResult.project, answers: initialAnswers };
       setActiveProjectId(creationResult.project.id);
       activeProjectIdRef.current = creationResult.project.id;
       setSavedActiveApplicationId(creationResult.project.id);
@@ -1093,8 +1119,8 @@ function AppContent() {
         savedWorkspace: creationResult.savedWorkspace
       });
       setSelectedRouteId(routeId);
-      answersRef.current = {};
-      setAnswers({});
+      answersRef.current = initialAnswers;
+      setAnswers(initialAnswers);
       statusesRef.current = {};
       setStatuses({});
       setSurveyCompleted(false);
@@ -1266,6 +1292,7 @@ function AppContent() {
         setIsViewingApplicationHub(false);
         setIsViewingPersonProfile(false);
         setPendingRouteId(null);
+      setPendingRouteFromDiscovery(false);
       }}
       onOpenGuide={() => {
         setGuideHubInitialMode('all');
@@ -1304,7 +1331,7 @@ function AppContent() {
           onStartPreparation={(routeId) => {
             setNavView('home');
             setSnapshotRouteId(null);
-            selectRoute(routeId);
+            selectRoute(routeId, { fromDiscovery: true });
           }}
           onBackHome={() => setNavView('home')}
         />
@@ -1324,7 +1351,7 @@ function AppContent() {
           onStartPreparation={(routeId) => {
             setNavView('home');
             setSnapshotRouteId(null);
-            selectRoute(routeId);
+            selectRoute(routeId, { fromDiscovery: true });
           }}
         />
         <footer>{defaultFooterDisclaimer}</footer>
@@ -1340,6 +1367,7 @@ function AppContent() {
         <DiscoveryScaffoldView
           answers={discoveryAnswers}
           initialStep={discoveryInitialStep}
+          workspacePeople={effectiveWorkspace?.people ?? []}
           onAnswersChange={setDiscoveryAnswers}
           onOpenGuideHub={() => {
             setGuideHubInitialMode('related');
@@ -1451,6 +1479,7 @@ function AppContent() {
             setIsViewingApplicationHub(false);
             setSelectedRouteId(null);
             setPendingRouteId(null);
+      setPendingRouteFromDiscovery(false);
             setApplicationSwitchError(null);
             setCreatingForPersonId(null);
             setPersonRouteCreationError(null);
@@ -1485,6 +1514,7 @@ function AppContent() {
             onConfirmApplicant={handleConfirmApplicant}
             onBack={() => {
               setPendingRouteId(null);
+      setPendingRouteFromDiscovery(false);
               setApplicantErrorMessage(null);
             }}
             errorMessage={applicantErrorMessage}
@@ -1516,6 +1546,14 @@ function AppContent() {
             const el = document.getElementById('route-selection-section');
             el?.scrollIntoView({ behavior: 'smooth' });
           }}
+          onOpenApplicationHub={
+            hasExistingWorkspaceData
+              ? () => {
+                  setIsViewingApplicationHub(true);
+                  setSavedWorkspaceView('hub');
+                }
+              : undefined
+          }
         />
         <section id="route-selection-section" className="route-choice-card">
           <div className="route-choice-sticky-header">
@@ -1561,7 +1599,12 @@ function AppContent() {
     const checklistCompleteCount = items.filter((item) =>
       ['prepared', 'not_applicable'].includes(effectiveChecklistStatuses[item.id] ?? 'not_started')
     ).length;
-    const checklistProgressSummary = `材料清单 · ${checklistCompleteCount} / ${items.length} 已处理`;
+    const checklistProgressSummary = locale === 'en'
+      ? `Checklist · ${checklistCompleteCount} / ${items.length} handled`
+      : `材料清单 · ${checklistCompleteCount} / ${items.length} 已处理`;
+    const preparationModeLabel = locale === 'en'
+      ? (preparationMode === 'quick' ? 'Quick Prep' : 'Detailed Prep')
+      : (preparationMode === 'quick' ? '快速准备' : '详细准备');
 
     return (
       <>
@@ -1570,6 +1613,7 @@ function AppContent() {
           <ApplicationContextBar
             applicantDisplayName={currentPerson.displayName}
             routeLabel={currentRouteLabel}
+            preparationModeLabel={preparationModeLabel}
             onViewHub={() => {
               setIsViewingApplicationHub(true);
               setSavedWorkspaceView('hub');
@@ -1631,6 +1675,11 @@ function AppContent() {
         <ApplicationContextBar
           applicantDisplayName={currentPerson.displayName}
           routeLabel={currentRouteLabel}
+          preparationModeLabel={
+            locale === 'en'
+              ? (preparationMode === 'quick' ? 'Quick Prep' : 'Detailed Prep')
+              : (preparationMode === 'quick' ? '快速准备' : '详细准备')
+          }
           onViewHub={() => {
             setIsViewingApplicationHub(true);
             setSavedWorkspaceView('hub');

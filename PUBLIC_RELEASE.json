@@ -1,7 +1,7 @@
 {
   "exportSchemaVersion": "1.0.0",
   "sourceRepository": "nz-student-visa-checklist",
-  "sourceCommit": "18644cd64fb2d585934f9eea39e5f1ee88ffb835",
+  "sourceCommit": "27967b35b2a4ec2a5bd6dd87b5b018556d66c393",
   "packageVersion": "0.1.0",
   "approvedPublicRoutes": [
     "nz-student-fee-paying",

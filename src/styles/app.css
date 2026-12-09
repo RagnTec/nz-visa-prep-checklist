@@ -3107,3 +3107,81 @@ footer { color: #61767c; font-size: .9rem; padding: 1rem; }
 .progressive-confirmation-details li {
   margin-bottom: 0.375rem;
 }
+
+/* E3 Discovery Route Comparison */
+.route-comparison-panel {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.route-comparison-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.route-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+}
+
+.route-comparison-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.875rem;
+}
+
+.route-comparison-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.route-comparison-dl {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.86rem;
+}
+
+.route-comparison-dl dt {
+  font-weight: 600;
+  color: #475569;
+  margin-top: 0.4rem;
+}
+
+.route-comparison-dl dd {
+  margin: 0.15rem 0 0;
+  color: #0f172a;
+}
+
+/* E5-A Context Mode Badge & Responsive Polish */
+.context-mode-badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .progressive-mode-bar,
+  .progressive-confirmation-summary,
+  .route-comparison-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .route-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}

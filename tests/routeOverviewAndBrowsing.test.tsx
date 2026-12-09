@@ -28,7 +28,7 @@ describe('Route Overview Projection & Public Route Browsing', () => {
     const caStudy = getRouteOverview('ca-study-permit', 'zh-CN');
     expect(caStudy?.capabilities.basicOverviewStatus).toBe('available');
     expect(caStudy?.capabilities.guideStatus).toBe('planned');
-    expect(caStudy?.capabilities.discoveryStatus).toBe('not_covered');
+    expect(caStudy?.capabilities.discoveryStatus).toBe('supported');
     expect(caStudy?.capabilities.preparationStatus).toBe('available');
     expect(caStudy?.sources.length).toBeGreaterThan(0);
   });
@@ -134,7 +134,7 @@ describe('Route Overview Projection & Public Route Browsing', () => {
     );
 
     expect(screen.getByRole('note', { name: 'Discovery coverage disclosure' })).toHaveTextContent(
-      /outside current matching coverage \(this does not indicate ineligibility or a negative match\)/i
+      /for relevance only; this does not represent visa eligibility, approval probability, or legal advice/i
     );
   });
 });

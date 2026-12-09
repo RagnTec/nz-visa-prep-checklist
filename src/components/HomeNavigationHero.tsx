@@ -5,14 +5,16 @@ export interface HomeNavigationHeroProps {
   readonly onOpenGuideHub: () => void;
   readonly onOpenDiscoveryScaffold: () => void;
   readonly onScrollToPreparation?: () => void;
+  readonly onOpenApplicationHub?: () => void;
 }
 
 export const HomeNavigationHero: React.FC<HomeNavigationHeroProps> = ({
   onOpenGuideHub,
   onOpenDiscoveryScaffold,
-  onScrollToPreparation
+  onScrollToPreparation,
+  onOpenApplicationHub
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <section className="home-hero-container" aria-label={t('homeTitle')}>
@@ -73,6 +75,30 @@ export const HomeNavigationHero: React.FC<HomeNavigationHeroProps> = ({
           </button>
         ) : null}
       </div>
+      {onOpenApplicationHub ? (
+        <div className="home-secondary-strip" aria-label={locale === 'en' ? 'Continue existing application' : '继续已有申请'}>
+          <div className="secondary-strip-text">
+            <div className="home-entry-tag secondary-tag">
+              {locale === 'en' ? 'Existing Workspace' : '已有准备档案'}
+            </div>
+            <h2 className="secondary-strip-title">
+              {locale === 'en' ? 'Continue an existing application' : '继续已有申请'}
+            </h2>
+            <p className="secondary-strip-desc">
+              {locale === 'en'
+                ? 'Resume your saved questionnaire, checklist progress, or switch applicants.'
+                : '从申请中心继续未完成的问卷或材料清单，或切换申请人。'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="secondary btn-secondary-prep"
+            onClick={onOpenApplicationHub}
+          >
+            {locale === 'en' ? 'Continue Application' : '继续已有申请'}
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 };

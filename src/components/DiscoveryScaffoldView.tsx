@@ -10,10 +10,19 @@ import {
   togglePreferenceSelection
 } from '../domain/discoveryTypes';
 import { useI18n } from '../i18n/LocaleContext';
+import { formatJurisdictionLabel } from '../i18n';
+
+const DISCOVERY_JURISDICTIONS = ['nz', 'ca', 'au', 'us', 'uk', 'jp', 'fr', 'ie'] as const;
+
+export interface DiscoveryApplicantOption {
+  readonly personId: string;
+  readonly displayName: string;
+}
 
 export interface DiscoveryScaffoldViewProps {
   readonly answers: DiscoveryAnswers;
   readonly initialStep?: 1 | 'review';
+  readonly workspacePeople?: readonly DiscoveryApplicantOption[];
   readonly onAnswersChange: (answers: DiscoveryAnswers) => void;
   readonly onOpenGuideHub: () => void;
   readonly onBackHome: () => void;
@@ -25,6 +34,7 @@ const GOAL_OPTIONS: readonly { id: DiscoveryGoalId; label: string }[] = [
   { id: 'study_degree', label: '学习或提升学历' },
   { id: 'work_career', label: '找工作或发展职业' },
   { id: 'exchange_training', label: '交流、实习或培训' },
+  { id: 'tourism_visit', label: '观光旅游或短期访问' },
   { id: 'family_accompany', label: '陪伴家人 / 家庭安排' },
   { id: 'experience_living', label: '想先去海外生活一段时间' },
   { id: 'long_term_residence', label: '为长期居留做规划' },
@@ -64,12 +74,21 @@ const PLANNING_LABEL_MAP = Object.fromEntries(PLANNING_OPTIONS.map((o) => [o.id,
 export const DiscoveryScaffoldView: React.FC<DiscoveryScaffoldViewProps> = ({
   answers,
   initialStep = 1,
+  workspacePeople = [],
   onAnswersChange,
   onOpenGuideHub,
   onBackHome
 }) => {
   const { locale, t, isFallbackContent } = useI18n();
   const [currentStep, setCurrentStep] = useState<DiscoveryStep>(initialStep);
+
+  const handleToggleJurisdiction = (jurisdiction: string) => {
+    const current = answers.preferredJurisdictions ?? [];
+    const next = current.includes(jurisdiction)
+      ? current.filter((j) => j !== jurisdiction)
+      : [...current, jurisdiction];
+    onAnswersChange({ ...answers, preferredJurisdictions: next });
+  };
 
   const handleToggleGoal = (id: DiscoveryGoalId) => {
     const updated = toggleGoalSelection(answers.goals, id);
@@ -217,6 +236,55 @@ export const DiscoveryScaffoldView: React.FC<DiscoveryScaffoldViewProps> = ({
               ) : (
                 <p className="review-empty-note">未指定长期规划设想</p>
               )}
+            </div>
+          </article>
+
+          {/* Optional destination preference & applicant association */}
+          <article className="discovery-review-card">
+            <div className="review-card-header">
+              <h2>{locale === 'en' ? 'Preferred Destinations (Optional)' : '意向国家 / 地区（可选）'}</h2>
+            </div>
+            <div className="review-card-content">
+              <div className="filter-pill-group" role="group" aria-label={locale === 'en' ? 'Preferred destinations' : '意向国家/地区筛选'}>
+                {DISCOVERY_JURISDICTIONS.map((j) => {
+                  const selected = (answers.preferredJurisdictions ?? []).includes(j);
+                  return (
+                    <button
+                      key={j}
+                      type="button"
+                      className={`filter-pill ${selected ? 'active' : ''}`}
+                      aria-pressed={selected}
+                      onClick={() => handleToggleJurisdiction(j)}
+                    >
+                      {formatJurisdictionLabel(j, locale)}
+                    </button>
+                  );
+                })}
+              </div>
+              {workspacePeople.length > 0 ? (
+                <div style={{ marginTop: '0.75rem' }}>
+                  <label htmlFor="discovery-applicant-select" style={{ display: 'block', fontSize: '0.88rem', marginBottom: '0.25rem' }}>
+                    {locale === 'en' ? 'Associate with applicant (optional):' : '关联已有申请人（可选）：'}
+                  </label>
+                  <select
+                    id="discovery-applicant-select"
+                    value={answers.applicantPersonId ?? ''}
+                    onChange={(e) =>
+                      onAnswersChange({
+                        ...answers,
+                        applicantPersonId: e.target.value ? e.target.value : null
+                      })
+                    }
+                  >
+                    <option value="">{locale === 'en' ? 'Explore without selecting' : '暂不关联特定申请人'}</option>
+                    {workspacePeople.map((p) => (
+                      <option key={p.personId} value={p.personId}>
+                        {p.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
             </div>
           </article>
         </div>

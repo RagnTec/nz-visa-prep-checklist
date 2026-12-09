@@ -18,6 +18,8 @@ export type DiscoveryEvidenceKind =
   | 'direct_goal'
   | 'secondary_goal'
   | 'confirmed_asset'
+  | 'confirmed_jurisdiction'
+  | 'jurisdiction_mismatch'
   | 'unconfirmed_prerequisite'
   | 'explicit_no_opportunity'
   | 'compatible_planning'

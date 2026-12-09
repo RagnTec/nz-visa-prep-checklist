@@ -10,6 +10,7 @@ export interface ApplicationContextBarProps {
   readonly routeLabel: string;
   readonly onViewHub: () => void;
   readonly onViewProfile?: () => void;
+  readonly preparationModeLabel?: string | null;
   readonly progressSummary?: string | null;
   readonly surveyStepProgress?: SurveyStepProgress | null;
 }
@@ -19,6 +20,7 @@ export function ApplicationContextBar({
   routeLabel,
   onViewHub,
   onViewProfile,
+  preparationModeLabel,
   progressSummary,
   surveyStepProgress
 }: ApplicationContextBarProps) {
@@ -40,6 +42,12 @@ export function ApplicationContextBar({
             <span className="context-applicant-name">{applicantDisplayName}</span>
             <span className="context-separator" aria-hidden="true">·</span>
             <span className="context-route-label">{routeLabel}</span>
+            {preparationModeLabel ? (
+              <>
+                <span className="context-separator" aria-hidden="true">·</span>
+                <span className="context-mode-badge">{preparationModeLabel}</span>
+              </>
+            ) : null}
             {progressSummary ? (
               <>
                 <span className="context-separator" aria-hidden="true">·</span>

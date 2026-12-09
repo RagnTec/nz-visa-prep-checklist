@@ -48,7 +48,15 @@ function matchRoute(
   const isUnclearGoal =
     answers.goals.includes('exploring_unclear') || answers.goals.length === 0;
 
+  // Destination preference filtering (known mismatch vs confirmed jurisdiction)
+  const preferredJurisdictions = answers.preferredJurisdictions ?? [];
+  const hasJurisdictionFilter = preferredJurisdictions.length > 0 && Boolean(profile.jurisdiction);
+  const isJurisdictionMatched =
+    !hasJurisdictionFilter ||
+    (profile.jurisdiction ? preferredJurisdictions.includes(profile.jurisdiction) : true);
+
   // Determine relevance strictly following precedence:
+  // 0. explicit jurisdiction mismatch -> lower_current_relevance
   // a. direct current goal hit -> worth_exploring
   // b. secondary current goal hit -> possibly_relevant
   // c. no current-goal match + direct long-term planning match:
@@ -58,7 +66,9 @@ function matchRoute(
   // e. otherwise -> lower_current_relevance
   let relevance: DiscoveryRouteRelevance;
 
-  if (hasDirectGoalHit) {
+  if (!isJurisdictionMatched) {
+    relevance = 'lower_current_relevance';
+  } else if (hasDirectGoalHit) {
     relevance = 'worth_exploring';
   } else if (hasSecondaryGoalHit) {
     relevance = 'possibly_relevant';
@@ -76,6 +86,15 @@ function matchRoute(
 
   // Collect explainable evidences
   const evidences: DiscoveryEvidence[] = [];
+
+  // 0. Jurisdiction match / mismatch
+  if (hasJurisdictionFilter && profile.jurisdiction) {
+    evidences.push({
+      kind: isJurisdictionMatched ? 'confirmed_jurisdiction' : 'jurisdiction_mismatch',
+      code: `jurisdiction:${profile.jurisdiction}`,
+      sourceAnswerId: profile.jurisdiction
+    });
+  }
 
   // 1. Goal hits
   for (const goal of directGoalHits) {

@@ -29,6 +29,7 @@ export interface RouteOverviewEntry {
   readonly shortDescription: string;
   readonly primaryPurposeLabel: string;
   readonly coreDependency?: string;
+  readonly submissionChannelLabel?: string;
   readonly keyConsiderations: readonly string[];
   readonly disclaimerFooter?: string;
   readonly sources: readonly OfficialSource[];
@@ -105,10 +106,24 @@ function buildEntryFromOption(
     guide?.snapshot?.keyDependencies?.[0] ??
     guide?.snapshot?.corePrerequisites?.[0];
 
+  const submissionChannelLabel = pack.applicationContext?.submissionChannel;
+
+  const derivedConsiderations: string[] = [];
+  if (pack.applicationContext?.consularJurisdictionNote) {
+    derivedConsiderations.push(pack.applicationContext.consularJurisdictionNote);
+  }
+  if (pack.applicationContext?.issuanceFormat) {
+    derivedConsiderations.push(
+      locale === 'en'
+        ? `Issuance format: ${pack.applicationContext.issuanceFormat}`
+        : `签发形式：${pack.applicationContext.issuanceFormat}`
+    );
+  }
+
   const keyConsiderations =
     guide?.snapshot?.earlyMajorConstraints ??
     guide?.quickOverview.importantConstraints ??
-    [];
+    derivedConsiderations;
 
   return {
     routeId: option.routeId,
@@ -121,6 +136,7 @@ function buildEntryFromOption(
     shortDescription,
     primaryPurposeLabel,
     coreDependency,
+    submissionChannelLabel,
     keyConsiderations,
     disclaimerFooter: pack.disclaimerFooter,
     sources: pack.sources,

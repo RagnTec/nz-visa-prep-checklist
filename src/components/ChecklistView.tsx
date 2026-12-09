@@ -544,8 +544,8 @@ export function ChecklistView({
           <div className="progressive-confirmation-summary">
             <span>
               {locale === 'en'
-                ? `Applicable: ${progressive.applicableItems.length} · Needs confirmation: ${progressive.needsConfirmation.length} · Not applicable: ${progressive.nonApplicableItems.length}`
-                : `已适用材料：${progressive.applicableItems.length} 项 · 待补充确认：${progressive.needsConfirmation.length} 项 · 当前不适用：${progressive.nonApplicableItems.length} 项`}
+                ? `Applicable: ${progressive.applicableItems.length} (${progressive.applicableItems.filter((i) => i.evidenceLayer !== 'product_guidance').length} official-linked, ${progressive.applicableItems.filter((i) => i.evidenceLayer === 'product_guidance').length} product guidance) · Needs confirmation: ${progressive.needsConfirmation.length} · Not applicable: ${progressive.nonApplicableItems.length}`
+                : `已适用材料：${progressive.applicableItems.length} 项（官方要求 ${progressive.applicableItems.filter((i) => i.evidenceLayer !== 'product_guidance').length} 项 / 产品整理建议 ${progressive.applicableItems.filter((i) => i.evidenceLayer === 'product_guidance').length} 项）· 待补充确认：${progressive.needsConfirmation.length} 项 · 当前不适用：${progressive.nonApplicableItems.length} 项`}
               {progressive.sourceReview.reviewPendingCount > 0
                 ? locale === 'en'
                   ? ` · Official sources pending review: ${progressive.sourceReview.reviewPendingCount}/${progressive.sourceReview.totalSources}`

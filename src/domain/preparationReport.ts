@@ -12,6 +12,10 @@ import {
 } from './preparationReadiness';
 import { getAnswerValue } from './applicationFactMaterialization';
 import { buildPreparationSnapshot, type PreparationStage } from './preparationSnapshot';
+import {
+  buildProgressiveEvidenceTraces,
+  type MaterialEvidenceTrace
+} from './progressivePreparation';
 import { getSourceReviewState, isSafeOfficialSourceUrl, type SourceReviewPolicy } from './sourceReview';
 import type { SupportedLocale } from '../i18n/types';
 
@@ -70,6 +74,13 @@ export interface PreparationReport {
   readonly factsIncluded: boolean;
   readonly unresolvedItemIds: readonly string[];
   readonly sources: readonly OfficialSource[];
+  readonly progressiveTraceSummary?: {
+    readonly applicableCount: number;
+    readonly needsConfirmationCount: number;
+    readonly nonApplicableCount: number;
+    readonly productGuidanceCount: number;
+    readonly traces: readonly MaterialEvidenceTrace[];
+  };
 }
 
 export interface BuildPreparationReportInput {
@@ -275,6 +286,14 @@ export function buildPreparationReport(input: BuildPreparationReportInput): Prep
   const activeSourceIds = new Set(input.items.flatMap((item) => item.sourceIds));
   const sources = input.pack.sources.filter((source) => activeSourceIds.has(source.id));
   const availableFacts = collectAllowlistedFacts(input.pack, input.answers, locale);
+  const traces = buildProgressiveEvidenceTraces(input.answers, input.pack, locale === 'en' ? 'en' : 'zh-CN');
+  const progressiveTraceSummary = {
+    applicableCount: traces.filter((t) => t.applicability === 'applicable').length,
+    needsConfirmationCount: traces.filter((t) => t.applicability === 'needs_confirmation').length,
+    nonApplicableCount: traces.filter((t) => t.applicability === 'non_applicable').length,
+    productGuidanceCount: traces.filter((t) => t.applicability === 'applicable' && t.isProductGuidance).length,
+    traces
+  };
 
   return {
     schemaVersion: 1,
@@ -305,7 +324,8 @@ export function buildPreparationReport(input: BuildPreparationReportInput): Prep
     facts: includeFacts ? availableFacts : [],
     factsIncluded: includeFacts,
     unresolvedItemIds: snapshot.unresolvedItemIds,
-    sources
+    sources,
+    progressiveTraceSummary
   };
 }
 
